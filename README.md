@@ -13,3 +13,10 @@ Teamwork Agreements
 Group-Specific Features
 1. Reminders could be set to notify within a time range. Check-in feature, and count total days of check-in of a month.
 2. Events categorization, filter and recommendation.
+
+
+Design:
+User is an abstract base class for client and staff with common properties like Userid, name, role. Users have common methods but can
+be implemented differently.
+Event is the core of the design, it's a scheduled event that interact with users, reminders and other features.
+CheckIn class is added for one checkin record, an Event can have a list of checkins and reminders.
