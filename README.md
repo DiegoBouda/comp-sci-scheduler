@@ -1,5 +1,5 @@
 # Comp Sci Scheduler
-## Answer the following questions in the project’s README:
+## Teamwork Agreements
     o What will you do to ensure your code is readable? For example, will you share your code frequently
     with your partners?
 
@@ -31,3 +31,8 @@
 
     o Are there any other guidelines or expectations that you would like to ask of one another?
         - Negative.
+
+## Group-Specific Feature(s)
+    o Improve scheduking efficiency
+    o Eliminate scheduling conflicts (double booking)
+    o Optimize resorce usageu
