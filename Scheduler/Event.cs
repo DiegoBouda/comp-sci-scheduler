@@ -8,7 +8,20 @@ public class Event
     public string Category { get; set; }
     public List<Reminder> Reminders { get; set; } //list of reminders associated with this event
     public List<CheckIn> CheckIns { get; set; } // List checkins for this event
+    public List<IRessource> Ressources { get; set;}
 
+    public Event(string title, DateTime startTime, DateTime endTime, string location, string category, List<Reminder> reminders, List<CheckIn> checkIns, List<IRessources> ressources)
+    {
+        Title = title;
+        StartTime = startTime;
+        EndTime = endTime;
+        Location = location;
+        Category = category;
+        Reminders = reminders;
+        CheckIns = checkIns;
+        Ressources = ressources;
+        
+    }
     // Methods
     public void AddReminder(Reminder reminder) 
     { /* adds a reminder to the event*/ }
