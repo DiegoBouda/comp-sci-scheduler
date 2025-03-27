@@ -8,18 +8,44 @@ public class Event
     public string Category { get; set; }
     public List<Reminder> Reminders { get; set; } //list of reminders associated with this event
     public List<CheckIn> CheckIns { get; set; } // List checkins for this event
+    public List<IResource> Resources { get; set;}
 
+    public Event(string title, DateTime startTime, DateTime endTime, string location, string category, List<Reminder> reminders, List<CheckIn> checkIns, List<IResources> resources)
+    {
+        Title = title;
+        StartTime = startTime;
+        EndTime = endTime;
+        Location = location;
+        Category = category;
+        Reminders = reminders;
+        CheckIns = checkIns;
+        Resources = resources;
+        
+    }
+    
     // Methods
     public void AddReminder(Reminder reminder) 
-    { /* adds a reminder to the event*/ }
+    {
+        Reminders.Add(reminder)
+    }
     public void RemoveReminder(Reminder reminder) 
-    { /*removes a reminder*/ }
+    { 
+        Reminders.Remove(reminder)
+    }
     public void AddCheckIn(CheckIn checkIn) 
-    { /* Adds a checkin to the event */ }
+    {
+        CheckIns.Add(checkIn)
+    }
     public void RemoveCheckIn(CheckIn checkIn) 
-    { /* Removes a checkin from the event */ }
+    {
+        CheckIns.Remove(checkIn)
+    }
     public List<Reminder> GetReminders() 
-    { /*returns reminder list*/ }
+    { 
+        return Reminders
+    }
     public List<CheckIn> GetCheckIns() 
-    { /* return checkin list*/ }
+    { 
+        return CheckIns
+    }
 }
