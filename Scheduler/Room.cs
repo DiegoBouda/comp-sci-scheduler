@@ -1,4 +1,4 @@
-public class Room : IRessource
+public class Room : IResource
 {
     public string Id { get; set; }
     public string Name { get; set; }
