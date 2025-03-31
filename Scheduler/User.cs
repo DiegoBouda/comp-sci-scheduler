@@ -1,21 +1,27 @@
-public abstract class User
+using System;
+using System.Collections.Generic;
+
+namespace Scheduler
 {
-    public int UserId { get; set; } 
-    public string Name { get; set; } 
-    public string Email { get; set; } 
-    public string Role { get; set; } //Client or Staff
-    public DateTime DateJoined { get; set; } //When the user joined
-    public List<CheckIn> CheckIns { get; set; } //ckeckin list
-
-    public abstract void ViewEvents(); //Implemented differently for client and staff
-    public abstract void RegisterForEvent(Event ev);
-    public List<CheckIn> GetCheckInsForMonth(DateTime month)
+    public abstract class User
     {
-        return CheckIns.Where(ci => ci.CheckInTime.Month == month.Month && ci.CheckInTime.Year == month.Year).ToList();
-    }
+        public int UserId { get; set; } 
+        public string Name { get; set; } 
+        public string Email { get; set; } 
+        public string Role { get; set; } //Client or Staff
+        public DateTime DateJoined { get; set; } //When the user joined
+        public List<CheckIn> CheckIns { get; set; } //ckeckin list
 
-    public void AddCheckIn(CheckIn checkIn)
-    {
-        CheckIns.Add(checkIn);
+        public abstract void ViewEvents(); //Implemented differently for client and staff
+        public abstract void RegisterForEvent(Event ev);
+        public List<CheckIn> GetCheckInsForMonth(DateTime month)
+        {
+            return CheckIns.Where(ci => ci.CheckInTime.Month == month.Month && ci.CheckInTime.Year == month.Year).ToList();
+        }
+
+        public void AddCheckIn(CheckIn checkIn)
+        {
+            CheckIns.Add(checkIn);
+        }
     }
 }

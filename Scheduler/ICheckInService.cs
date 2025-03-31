@@ -1,7 +1,13 @@
+using System;
+using System.Collections.Generic;
 
-public interface ICheckInService
+namespace Scheduler
 {
-    void MarkCheckIn(int userId, DateTime checkInTime);
-    int GetTotalCheckInDays(int userId, DateTime month);
-    List<CheckIn> GetCheckInsForUser(int userId);
+    public interface ICheckInService
+    {
+        void AddCheckIn(CheckIn checkIn);
+        List<CheckIn> GetCheckInsByUserId(int userId);
+        List<CheckIn> GetCheckInsByEventId(int eventId);
+        int GetTotalCheckInDays(int userId, DateTime month);
+    }
 }
