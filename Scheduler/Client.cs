@@ -7,9 +7,10 @@ namespace Scheduler
     {
         public string PreferredEventCategory { get; set; } 
 
-        public Client(int userId, string name, string email, DateTime dateJoined, string preferredEventCategory)
+        public Client(int userId, string userName, string name, string email, DateTime dateJoined, string preferredEventCategory)
         {
             UserId = userId;
+            UserName = userName;
             Name = name;
             Email = email;
             DateJoined = dateJoined;

@@ -25,8 +25,9 @@ namespace Scheduler
             Resources = new List<IResource>();
         }
 
-        public Event(string title, DateTime startTime, DateTime endTime, string location, string category, string department)
+        public Event(int eventId, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
         {
+            EventId = eventId;
             Title = title;
             StartTime = startTime;
             EndTime = endTime;

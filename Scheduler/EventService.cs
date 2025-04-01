@@ -7,10 +7,16 @@ namespace Scheduler
     public class EventService
     {
         public List<Event> Events { get; set; } // List of all events
+        private int _nextEventId = 1; // Counter for generating unique event IDs
+
+        public EventService()
+        {
+            Events = new List<Event>();
+        }
 
         // Methods
         public List<Event> GetAllEvents() { return Events; }
-        public void CreateEvent(string title, DateTime startTime, DateTime endTime, string location, string category, string department)
+        public void CreateEvent(int eventId, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
         {
             if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(location) || string.IsNullOrEmpty(category))
             {
@@ -27,7 +33,7 @@ namespace Scheduler
                 throw new ArgumentException("Cannot create events in the past");
             }
 
-            var evt = new Event(title, startTime, endTime, location, category, department);
+            var evt = new Event(_nextEventId++, title, startTime, endTime, location, category, department);
             Events.Add(evt);
         }
         public void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, string location, string category, string department)

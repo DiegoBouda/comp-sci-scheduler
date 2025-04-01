@@ -7,11 +7,13 @@ namespace Scheduler
     public class Staff : User
     {
         public string Department { get; set; }
-        public List<Event> ManagedEvents { get; set; } 
+        public List<Event> ManagedEvents { get; set; }
+        private readonly EventService _eventService;
 
-        public Staff(int userId, string name, string email, DateTime dateJoined, string department)
+        public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department)
         {
             UserId = userId;
+            UserName = userName;
             Name = name;
             Email = email;
             DateJoined = dateJoined;
@@ -19,16 +21,20 @@ namespace Scheduler
             Department = department;
             ManagedEvents = new List<Event>();
             CheckIns = new List<CheckIn>();
+            _eventService = new EventService();
         }
 
         public override void ViewEvents()
         {
-            var eventService = new EventService();
-            List<Event> events;
+            var events = _eventService.GetAllEvents();
 
-            events = eventService.GetAllEvents();
+            if (events == null || !events.Any())
+            {
+                Console.WriteLine("\nNo events found.");
+                return;
+            }
+
             Console.WriteLine($"\nShowing all events (Department: {Department}):");
-
             foreach (var evt in events)
             {
                 bool isManaged = ManagedEvents.Any(e => e.EventId == evt.EventId);
@@ -73,8 +79,7 @@ namespace Scheduler
 
         public void ManageEvent(string action, int eventId)
         {
-            var eventService = new EventService();
-            var evt = eventService.GetEventById(eventId);
+            var evt = _eventService.GetEventById(eventId);
 
             if (evt == null)
             {
@@ -97,16 +102,36 @@ namespace Scheduler
                     string category = Console.ReadLine();
                     if (string.IsNullOrEmpty(category)) category = evt.Category;
 
-                    Console.WriteLine("Enter department (press Enter to keep current): ");
-                    string department = Console.ReadLine();
-                    if (string.IsNullOrEmpty(department)) department = evt.Department;
+                    Console.WriteLine("Enter new start time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                    DateTime startTime = evt.StartTime;
+                    string startTimeInput = Console.ReadLine() ?? "";
+                    if (!string.IsNullOrEmpty(startTimeInput))
+                    {
+                        while (!DateTime.TryParse(startTimeInput, out startTime))
+                        {
+                            Console.WriteLine("Invalid format. Please enter a valid date/time or press Enter to keep current.");
+                            startTimeInput = Console.ReadLine() ?? "";
+                        }
+                    }
 
-                    eventService.UpdateEvent(evt, title, evt.StartTime, evt.EndTime, location, category, department);
+                    Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                    DateTime endTime = evt.EndTime;
+                    string endTimeInput = Console.ReadLine() ?? "";
+                    if (!string.IsNullOrEmpty(endTimeInput))
+                    {
+                        while (!DateTime.TryParse(endTimeInput, out endTime) || endTime <= startTime)
+                        {
+                            Console.WriteLine("End time must be after start time. Please enter a valid date/time or press Enter to keep current.");
+                            endTimeInput = Console.ReadLine() ?? "";
+                        }
+                    }
+
+                    _eventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
                     Console.WriteLine($"Successfully updated event: {evt.Title}");
                     break;
 
                 case "delete":
-                    eventService.DeleteEvent(evt.EventId);
+                    _eventService.DeleteEvent(evt.EventId);
                     ManagedEvents.RemoveAll(e => e.EventId == evt.EventId);
                     Console.WriteLine($"Successfully deleted event: {evt.Title}");
                     break;
@@ -147,8 +172,9 @@ namespace Scheduler
                 Console.WriteLine("End time must be after start time.");
             }
 
-            eventService.CreateEvent(title, startTime, endTime, location, category, department);
-            Console.WriteLine($"Event '{title}' created successfully.");
+            _eventService.CreateEvent(_eventService.GetAllEvents().Count + 1, title, startTime, endTime, location, category, department);
+            Console.WriteLine($"Event '{title}' created successfully. Event ID: {_eventService.GetAllEvents().Count}");
+            ManagedEvents.Add(_eventService.GetAllEvents().Last());
         }
 
         public bool CanManageEvent(Event evt)

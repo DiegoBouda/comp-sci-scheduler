@@ -52,13 +52,13 @@ namespace Scheduler
             switch (choice)
             {
                 case 1:
-                    Console.WriteLine("Enter Your Staff ID: ");
-                    string staffId = Console.ReadLine();
+                    Console.WriteLine("Enter Your Staff Username: ");
+                    string staffUsername = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");
                     string password = Console.ReadLine();
                     foreach (User user in _users)
                     {
-                        if (user is Staff && user.UserId.ToString() == staffId)
+                        if (user is Staff && user.UserName == staffUsername)
                         {
                             _currentUser = user;
                             Console.WriteLine("Login Successful!");
@@ -69,13 +69,13 @@ namespace Scheduler
                     return false;
 
                 case 2:
-                    Console.WriteLine("Enter Your Client ID: ");
-                    string clientId = Console.ReadLine();
+                    Console.WriteLine("Enter Your Client Username: ");
+                    string clientUsername = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");
                     password = Console.ReadLine();
                     foreach (User user in _users)
                     {
-                        if (user is Client && user.UserId.ToString() == clientId)
+                        if (user is Client && user.UserName == clientUsername)
                         {
                             _currentUser = user;
                             Console.WriteLine("Login Successful!");
@@ -218,6 +218,8 @@ namespace Scheduler
                 case 1:
                     Console.WriteLine("Enter Your Name: ");
                     string name = Console.ReadLine();
+                    Console.WriteLine("Enter Your Username: ");
+                    string userName = Console.ReadLine();
                     Console.WriteLine("Enter Your Email: ");
                     string email = Console.ReadLine();
                     Console.WriteLine("Enter Your Department: ");
@@ -225,14 +227,16 @@ namespace Scheduler
                     Console.WriteLine("Enter Your Password: ");
                     string password = Console.ReadLine();
 
-                    var staff = new Staff(_users.Count + 1, name, email, DateTime.Now, department);
+                    var staff = new Staff(_users.Count + 1, userName, name, email, DateTime.Now, department);
                     _users.Add(staff);
-                    Console.WriteLine("Registration Successful!");
+                    Console.WriteLine("Registration Successful! Your ID is: " + staff.UserId);
                     break;
 
                 case 2:
                     Console.WriteLine("Enter Your Name: ");
                     name = Console.ReadLine();
+                    Console.WriteLine("Enter Your Username: ");
+                    userName = Console.ReadLine();
                     Console.WriteLine("Enter Your Email: ");
                     email = Console.ReadLine();
                     Console.WriteLine("Enter Your Preferred Event Category: ");
@@ -240,9 +244,9 @@ namespace Scheduler
                     Console.WriteLine("Enter Your Password: ");
                     password = Console.ReadLine();
 
-                    var client = new Client(_users.Count + 1, name, email, DateTime.Now, preferredCategory);
+                    var client = new Client(_users.Count + 1, userName, name, email, DateTime.Now, preferredCategory);
                     _users.Add(client);
-                    Console.WriteLine("Registration Successful!");
+                    Console.WriteLine("Registration Successful! Your ID is: " + client.UserId);
                     break;
 
                 case 3:

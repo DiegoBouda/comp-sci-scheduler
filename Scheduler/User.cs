@@ -6,6 +6,7 @@ namespace Scheduler
     public abstract class User
     {
         public int UserId { get; set; } 
+        public string UserName { get; set; }
         public string Name { get; set; } 
         public string Email { get; set; } 
         public string Role { get; set; } //Client or Staff
