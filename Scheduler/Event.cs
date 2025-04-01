@@ -38,9 +38,10 @@ namespace Scheduler
             Resources = new List<IResource>();
         }
         
-        // Methods
-        public void AddReminder(Reminder reminder) 
+    
+        public void AddReminder(string message, DateTime reminderTime) 
         {
+            var reminder = new Reminder(Reminders.Count + 1, reminderTime, message, this);
             Reminders.Add(reminder);
         }
         public void RemoveReminder(Reminder reminder) 
