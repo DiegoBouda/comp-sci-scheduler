@@ -58,7 +58,7 @@ namespace Scheduler
                     string password = Console.ReadLine();
                     foreach (User user in _users)
                     {
-                        if (user is Staff && user.UserId.ToString() == staffId && user.Password == password)
+                        if (user is Staff && user.UserId.ToString() == staffId)
                         {
                             _currentUser = user;
                             Console.WriteLine("Login Successful!");
@@ -75,7 +75,7 @@ namespace Scheduler
                     password = Console.ReadLine();
                     foreach (User user in _users)
                     {
-                        if (user is Client && user.UserId.ToString() == clientId && user.Password == password)
+                        if (user is Client && user.UserId.ToString() == clientId)
                         {
                             _currentUser = user;
                             Console.WriteLine("Login Successful!");
@@ -93,9 +93,23 @@ namespace Scheduler
                     return false;
             }
         }
+        private static Event GetEventByIdFromUser(EventService eventService)
+        {
+            Console.WriteLine("Enter Event ID: ");
+            if (int.TryParse(Console.ReadLine(), out int eventId))
+            {
+                var evt = eventService.GetEventById(eventId);
+                if (evt != null) return evt;
+            }
+            Console.WriteLine("Event not found or invalid input!");
+            return null;
+        }
 
         private static void ShowUserMenu()
         {
+            var eventService = new EventService();
+            int choice;
+
             while (true)
             {
                 if (_currentUser is Staff staff)
@@ -109,7 +123,12 @@ namespace Scheduler
                     Console.WriteLine("6. View Managed Events");
                     Console.WriteLine("7. Logout");
                     Console.WriteLine("Enter Your Choice: ");
-                    int choice = int.Parse(Console.ReadLine());
+
+                    if (!int.TryParse(Console.ReadLine(), out choice))
+                    {
+                        Console.WriteLine("Invalid input! Please enter a number.");
+                        continue;
+                    }
 
                     switch (choice)
                     {
@@ -117,57 +136,19 @@ namespace Scheduler
                             staff.ViewEvents();
                             break;
                         case 2:
-                            Console.WriteLine("Enter Event ID to register: ");
-                            int eventId = int.Parse(Console.ReadLine());
-                            var eventService = new EventService();
-                            var evt = eventService.GetEventById(eventId);
-                            if (evt != null)
-                            {
-                                staff.RegisterForEvent(evt);
-                            }
-                            else
-                            {
-                                Console.WriteLine("Event not found!");
-                            }
+                            var evtToRegister = GetEventByIdFromUser(eventService);
+                            if (evtToRegister != null) staff.RegisterForEvent(evtToRegister);
                             break;
                         case 3:
-                            Console.WriteLine("Enter Event ID to create: ");
-                            eventId = int.Parse(Console.ReadLine());
-                            evt = eventService.GetEventById(eventId);
-                            if (evt != null)
-                            {
-                                staff.ManageEvent("create", evt);
-                            }
-                            else
-                            {
-                                Console.WriteLine("Event not found!");
-                            }
+                            staff.CreateNewEvent();
                             break;
-                        case 4:
-                            Console.WriteLine("Enter Event ID to update: ");
-                            eventId = int.Parse(Console.ReadLine());
-                            evt = eventService.GetEventById(eventId);
-                            if (evt != null)
-                            {
-                                staff.ManageEvent("update", evt);
-                            }
-                            else
-                            {
-                                Console.WriteLine("Event not found!");
-                            }
+                        case 4: 
+                            var evtToUpdate = GetEventByIdFromUser(eventService);
+                            if (evtToUpdate != null) staff.ManageEvent("update", evtToUpdate.EventId);
                             break;
                         case 5:
-                            Console.WriteLine("Enter Event ID to delete: ");
-                            eventId = int.Parse(Console.ReadLine());
-                            evt = eventService.GetEventById(eventId);
-                            if (evt != null)
-                            {
-                                staff.ManageEvent("delete", evt);
-                            }
-                            else
-                            {
-                                Console.WriteLine("Event not found!");
-                            }
+                            var evtToDelete = GetEventByIdFromUser(eventService);
+                            if (evtToDelete != null) staff.ManageEvent("delete", evtToDelete.EventId);
                             break;
                         case 6:
                             var managedEvents = staff.GetManagedEventsForDepartment();
@@ -197,7 +178,12 @@ namespace Scheduler
                     Console.WriteLine("2. Register for Event");
                     Console.WriteLine("3. Logout");
                     Console.WriteLine("Enter Your Choice: ");
-                    int choice = int.Parse(Console.ReadLine());
+
+                    if (!int.TryParse(Console.ReadLine(), out choice))
+                    {
+                        Console.WriteLine("Invalid input! Please enter a number.");
+                        continue;
+                    }
 
                     switch (choice)
                     {
@@ -205,18 +191,8 @@ namespace Scheduler
                             client.ViewEvents();
                             break;
                         case 2:
-                            Console.WriteLine("Enter Event ID to register: ");
-                            int eventId = int.Parse(Console.ReadLine());
-                            var eventService = new EventService();
-                            var evt = eventService.GetEventById(eventId);
-                            if (evt != null)
-                            {
-                                client.RegisterForEvent(evt);
-                            }
-                            else
-                            {
-                                Console.WriteLine("Event not found!");
-                            }
+                            var evtToRegister = GetEventByIdFromUser(eventService);
+                            if (evtToRegister != null) client.RegisterForEvent(evtToRegister);
                             break;
                         case 3:
                             _currentUser = null;

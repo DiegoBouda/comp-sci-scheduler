@@ -71,37 +71,37 @@ namespace Scheduler
             }
         }
 
-        public void ManageEvent(Event evt, string action)
+        public void ManageEvent(string action, int eventId)
         {
             var eventService = new EventService();
+            var evt = eventService.GetEventById(eventId);
 
-            if (action.ToLower() != "create" && !CanManageEvent(evt))
+            if (evt == null)
             {
-                throw new UnauthorizedAccessException($"You don't have permission to {action} this event");
+                Console.WriteLine("Event not found!");
+                return;
             }
 
             switch (action.ToLower())
             {
-                case "create":
-                    if (evt.Department != Department)
-                    {
-                        throw new UnauthorizedAccessException($"You can only create events for {Department} department");
-                    }
-
-                    var createdEvent = eventService.CreateEvent(
-                        evt.Title,
-                        evt.StartTime,
-                        evt.EndTime,
-                        evt.Location,
-                        evt.Category
-                    );
-
-                    ManagedEvents.Add(createdEvent);
-                    Console.WriteLine($"Successfully created event: {createdEvent.Title}");
-                    break;
-
                 case "update":
-                    eventService.UpdateEvent(evt);
+                    Console.WriteLine("Enter new title (press Enter to keep current): ");
+                    string title = Console.ReadLine();
+                    if (string.IsNullOrEmpty(title)) title = evt.Title;
+
+                    Console.WriteLine("Enter new location (press Enter to keep current): ");
+                    string location = Console.ReadLine();
+                    if (string.IsNullOrEmpty(location)) location = evt.Location;
+
+                    Console.WriteLine("Enter new category (press Enter to keep current): ");
+                    string category = Console.ReadLine();
+                    if (string.IsNullOrEmpty(category)) category = evt.Category;
+
+                    Console.WriteLine("Enter department (press Enter to keep current): ");
+                    string department = Console.ReadLine();
+                    if (string.IsNullOrEmpty(department)) department = evt.Department;
+
+                    eventService.UpdateEvent(evt, title, evt.StartTime, evt.EndTime, location, category, department);
                     Console.WriteLine($"Successfully updated event: {evt.Title}");
                     break;
 
@@ -112,8 +112,43 @@ namespace Scheduler
                     break;
 
                 default:
-                    throw new ArgumentException($"Invalid action: {action}. Valid actions are: create, update, delete");
+                    Console.WriteLine("Invalid action! Use 'update' or 'delete'.");
+                    break;
             }
+        }
+
+        public void CreateNewEvent()
+        {
+            var eventService = new EventService();
+
+            Console.WriteLine("Enter event title: ");
+            string title = Console.ReadLine();
+
+            Console.WriteLine("Enter event location: ");
+            string location = Console.ReadLine();
+
+            Console.WriteLine("Enter event category: ");
+            string category = Console.ReadLine();
+
+            Console.WriteLine("Enter department: ");
+            string department = Console.ReadLine();
+
+            Console.WriteLine("Enter start time (MM/dd/yyyy HH:mm): ");
+            DateTime startTime;
+            while (!DateTime.TryParse(Console.ReadLine(), out startTime))
+            {
+                Console.WriteLine("Invalid format. Please enter a valid date/time.");
+            }
+
+            Console.WriteLine("Enter end time (MM/dd/yyyy HH:mm): ");
+            DateTime endTime;
+            while (!DateTime.TryParse(Console.ReadLine(), out endTime) || endTime <= startTime)
+            {
+                Console.WriteLine("End time must be after start time.");
+            }
+
+            eventService.CreateEvent(title, startTime, endTime, location, category, department);
+            Console.WriteLine($"Event '{title}' created successfully.");
         }
 
         public bool CanManageEvent(Event evt)

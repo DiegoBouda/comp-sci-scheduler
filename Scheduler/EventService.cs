@@ -10,7 +10,7 @@ namespace Scheduler
 
         // Methods
         public List<Event> GetAllEvents() { return Events; }
-        public void CreateEvent(string title, DateTime startTime, DateTime endTime, string location, string category)
+        public void CreateEvent(string title, DateTime startTime, DateTime endTime, string location, string category, string department)
         {
             if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(location) || string.IsNullOrEmpty(category))
             {
@@ -27,23 +27,49 @@ namespace Scheduler
                 throw new ArgumentException("Cannot create events in the past");
             }
 
-            var evt = new Event(title, startTime, endTime, location, category, category);
+            var evt = new Event(title, startTime, endTime, location, category, department);
             Events.Add(evt);
         }
-        public void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, string location, string category)
+        public void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
         {
+            if (evt == null)
+            {
+                throw new ArgumentNullException(nameof(evt), "Event cannot be null");
+            }
+
+            if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(location) || string.IsNullOrEmpty(category))
+            {
+                throw new ArgumentException("Title, location, and category are required");
+            }
+
+            if (startTime >= endTime)
+            {
+                throw new ArgumentException("End time must be after start time");
+            }
+
             evt.Title = title;
             evt.StartTime = startTime;
             evt.EndTime = endTime;
             evt.Location = location;
             evt.Category = category;
+            evt.Department = department;
         }
-        public void DeleteEvent(Event evt)
+        public void DeleteEvent(int eventId)
         {
+            var evt = Events.FirstOrDefault(e => e.EventId == eventId);
+            if (evt == null)
+            {
+                throw new ArgumentException($"Event with ID {eventId} not found");
+            }
             Events.Remove(evt);
         }
         public List<Event> FilterEventsByCategory(string category) { return Events.Where(e => e.Category == category).ToList(); }
         public List<Event> RecommendEvents(int userId) { return Events.Where(e => !e.IsFull()).Take(5).ToList(); }
         public int GetTotalCheckInDays(int userId, DateTime month) { return Events.SelectMany(e => e.CheckIns).Count(c => c.UserId == userId && c.CheckInTime.Month == month.Month && c.CheckInTime.Year == month.Year); }
+
+        public Event? GetEventById(int eventId)
+        {
+            return Events.FirstOrDefault(e => e.EventId == eventId);
+        }
     }
 }
