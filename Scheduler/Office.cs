@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-
 namespace Scheduler
 {
     public class Office : IResource
@@ -8,8 +7,8 @@ namespace Scheduler
         public string Id { get; set; }
         public string Local { get; set; }
         public List<Staff> Teachers { get; set; }
-        
-        public Office(string id, string name, Staff[] teachers)
+        public string Name { get; set; }
+        public Office(string id, string name, List<Staff> teachers)
         {
             Id = id;
             Name = name;
@@ -30,7 +29,7 @@ namespace Scheduler
         public void AddTeacher(Staff teacher)
         {
             // VALIDATION PLEASSSE
-            Teachers.add(teacher);
+            Teachers.Add(teacher);
         }
     }
 }
