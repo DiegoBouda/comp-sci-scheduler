@@ -1,0 +1,33 @@
+using System;
+using System.Security.Cryptography;
+using System.Text;
+using BCrypt.Net;
+
+namespace Scheduler
+{
+    public class Account
+    {
+        public int AccountId { get; set; }
+        public int UserId { get; set; }  
+        public string HashedPassword { get; private set; } 
+        public string Role { get; set; } 
+
+        public Account(int accountId, int userId, string plainPassword, string role)
+        {
+            AccountId = accountId;
+            UserId = userId;
+            Role = role;
+            SetPassword(plainPassword); 
+        }
+
+        public void SetPassword(string plainPassword)
+        {
+            HashedPassword = BCrypt.Net.BCrypt.HashPassword(plainPassword);
+        }
+
+        public bool VerifyPassword(string inputPassword)
+        {
+            return BCrypt.Net.BCrypt.Verify(inputPassword, HashedPassword);
+        }
+    }
+}
