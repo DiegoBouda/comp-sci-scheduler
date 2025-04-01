@@ -109,15 +109,10 @@ public class StaffTest
         // Arrange
         var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
         var eventService = new EventService();
-        eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), 
-                                "Room 101", "Seminar", "Computer Science");
+        eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), "Room 101", "Seminar", "Computer Science");
         var eventId = 1;
         
-        // Use reflection to access private field if needed
-        // var fieldInfo = typeof(Staff).GetField("_eventService", BindingFlags.NonPublic | BindingFlags.Instance);
-        // fieldInfo.SetValue(staff, eventService);
-        
-        // Mock console input for empty title
+        // Mock console input for empty title. Had to do it!!!
         using (StringReader stringReader = new StringReader("\n\n\n\n"))
         {
             Console.SetIn(stringReader);
@@ -126,6 +121,73 @@ public class StaffTest
             Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("update", eventId));
         }
     }    
+
+    [TestMethod]
+    public void TestManageEvent_UpdateWithEndTimeBeforeStartTime_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var eventService = new EventService();
+        eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), 
+                            "Room 101", "Seminar", "Computer Science");
+        
+        // Use reflection to access and set private field
+        var fieldInfo = typeof(Staff).GetField("_eventService", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        fieldInfo.SetValue(staff, eventService);
+        
+        // Mock console input with end time before start time
+        var futureDate = DateTime.Now.AddDays(1);
+        string input = "New Title\nNew Location\nNew Category\n" + 
+                    futureDate.ToString("MM/dd/yyyy HH:mm") + "\n" + 
+                    futureDate.AddHours(-1).ToString("MM/dd/yyyy HH:mm");
+        
+        using (StringReader stringReader = new StringReader(input))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("update", 1));
+        }
+    }
+
+    [TestMethod]
+    public void TestManageEvent_UpdateWithPastDate_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var eventService = new EventService();
+        eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), 
+                            "Room 101", "Seminar", "Computer Science");
+        
+        // Use reflection to access and set private field
+        var fieldInfo = typeof(Staff).GetField("_eventService", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        fieldInfo.SetValue(staff, eventService);
+        
+        // Mock console input with past date
+        var pastDate = DateTime.Now.AddDays(-1);
+        string input = "New Title\nNew Location\nNew Category\n" + 
+                    pastDate.ToString("MM/dd/yyyy HH:mm") + "\n" + 
+                    pastDate.AddHours(2).ToString("MM/dd/yyyy HH:mm");
+        
+        using (StringReader stringReader = new StringReader(input))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("update", 1));
+        }
+    }
+
+    [TestMethod]
+    public void TestManageEvent_DeleteNonExistentEvent_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var nonExistentEventId = 999;
+        
+        // Act & Assert
+        Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("delete", nonExistentEventId));
+    }
 
     [TestMethod]
     public void TestCanManageEvent()
