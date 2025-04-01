@@ -7,6 +7,11 @@ namespace SchedulerTest;
 [TestClass]
 public class StaffTest
 {
+    /*
+
+        CONSTRUCTOR TEST STARTS HERE
+    
+    */
     [TestMethod]
     public void TestCreateStaff()
     {
@@ -54,23 +59,73 @@ public class StaffTest
     }
 
     [TestMethod]
-    public void TestViewEvents()
+    public void TestCreateStaff_WithEmptyEmail_ThrowsArgumentException()
     {
-        //Test for viewing events
-    }   
-
-    [TestMethod]
-    public void TestRegisterForEvent()
-    {
-        //Test for registering for an event
+        // Arrange
+        string email = "";
         
-    }   
+        // Act & Assert
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Staff(1, "jsmith", "John Smith", email, DateTime.Now, "Computer Science"));
+    }
+    
+    [TestMethod]
+    public void TestCreateStaff_WithFutureDateJoined_ThrowsArgumentException()
+    {
+        // Arrange
+        DateTime futureDate = DateTime.Now.AddDays(1);
+        
+        // Act & Assert
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Staff(1, "jsmith", "John Smith", "jsmith@example.com", futureDate, "Computer Science"));
+    }
 
     [TestMethod]
-    public void TestManageEvent()
+    public void TestCreateStaff_WithEmptyDepartment_ThrowsArgumentException()
     {
-        //Only doing that when we have the database!
-    }      
+        // Arrange
+        string department = "";
+        
+        // Act & Assert
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, department));
+    }
+
+    /*
+
+        CONSTRUCTOR TEST END HERE
+    
+    */
+
+    /*
+
+        MANAGE EVENT TEST STARTS HERE
+    
+    */
+
+    [TestMethod]
+    public void TestManageEvent_UpdateWithEmptyTitle_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var eventService = new EventService();
+        eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), 
+                                "Room 101", "Seminar", "Computer Science");
+        var eventId = 1;
+        
+        // Use reflection to access private field if needed
+        // var fieldInfo = typeof(Staff).GetField("_eventService", BindingFlags.NonPublic | BindingFlags.Instance);
+        // fieldInfo.SetValue(staff, eventService);
+        
+        // Mock console input for empty title
+        using (StringReader stringReader = new StringReader("\n\n\n\n"))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("update", eventId));
+        }
+    }    
 
     [TestMethod]
     public void TestCanManageEvent()
