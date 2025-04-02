@@ -8,7 +8,7 @@ namespace Scheduler
         private static List<User> _users = new List<User>();
         private static User _currentUser;
 
-        private static EventService eventService;
+        private static EventService eventService = new EventService();
 
         public static void Main(string[] args)
         {

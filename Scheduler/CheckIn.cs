@@ -18,7 +18,7 @@ namespace Scheduler
                 throw new InvalidOperationException("Check-in failed: Event is full/");
             }
             DateTime now = DateTime.Now;
-            if (now < evt.StartTime || now > evt.EndTime)
+            if (now > evt.StartTime)
             {
                 throw new InvalidOperationException("Check-in failed: Must be within event start and end time.");
             }

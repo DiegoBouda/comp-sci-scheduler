@@ -81,9 +81,8 @@ namespace Scheduler
 
         public bool IsEligibleForEvents()
         {
-            var eventService = new EventService();
             
-            int checkInsThisMonth = eventService.GetTotalCheckInDays(UserId, DateTime.Now);
+            int checkInsThisMonth = EventService.GetTotalCheckInDays(UserId, DateTime.Now);
             
             return checkInsThisMonth < 5 || 
                    DateJoined.AddMonths(6) <= DateTime.Now;

@@ -144,8 +144,6 @@ namespace Scheduler
 
         public void CreateNewEvent()
         {
-            var eventService = new EventService();
-
             Console.WriteLine("Enter event title: ");
             string title = Console.ReadLine();
 
@@ -172,7 +170,7 @@ namespace Scheduler
                 Console.WriteLine("End time must be after start time.");
             }
 
-            EventService.CreateEvent(EventService.GetAllEvents().Count + 1, title, startTime, endTime, location, category, department);
+            EventService.CreateEvent(title, startTime, endTime, location, category, department);
             Console.WriteLine($"Event '{title}' created successfully. Event ID: {EventService.GetAllEvents().Count}");
             ManagedEvents.Add(EventService.GetAllEvents().Last());
         }
