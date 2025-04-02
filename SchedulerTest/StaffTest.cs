@@ -26,9 +26,9 @@ public class StaffTest
     {
         // Arrange
         int userId = 1;
-        string userName = "jsmith";
-        string name = "John Smith";
-        string email = "jsmith@example.com";
+        string userName = "vini";
+        string name = "Vini Bastos";
+        string email = "vini@example.com";
         DateTime dateJoined = DateTime.Now;
         string department = "Computer Science";
 
@@ -53,9 +53,9 @@ public class StaffTest
         // Arrange
         string userName = null;
         
-        // Act & Assert
+        // Act and Assert
         Assert.ThrowsException<ArgumentNullException>(() => 
-            new Staff(1, userName, "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science"));
+            new Staff(1, userName, "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science"));
     }
 
     [TestMethod]
@@ -64,9 +64,9 @@ public class StaffTest
         // Arrange
         string email = "";
         
-        // Act & Assert
+        // Act and Assert
         Assert.ThrowsException<ArgumentException>(() => 
-            new Staff(1, "jsmith", "John Smith", email, DateTime.Now, "Computer Science"));
+            new Staff(1, "vini", "Vini Bastos", email, DateTime.Now, "Computer Science"));
     }
     
     [TestMethod]
@@ -75,9 +75,9 @@ public class StaffTest
         // Arrange
         DateTime futureDate = DateTime.Now.AddDays(1);
         
-        // Act & Assert
+        // Act and Assert
         Assert.ThrowsException<ArgumentException>(() => 
-            new Staff(1, "jsmith", "John Smith", "jsmith@example.com", futureDate, "Computer Science"));
+            new Staff(1, "vini", "Vini Bastos", "vini@example.com", futureDate, "Computer Science"));
     }
 
     [TestMethod]
@@ -86,9 +86,9 @@ public class StaffTest
         // Arrange
         string department = "";
         
-        // Act & Assert
+        // Act and Assert
         Assert.ThrowsException<ArgumentException>(() => 
-            new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, department));
+            new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, department));
     }
 
     /*
@@ -107,7 +107,7 @@ public class StaffTest
     public void TestManageEvent_UpdateWithEmptyTitle_ThrowsArgumentException()
     {
         // Arrange
-        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
         var eventService = new EventService();
         eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), "Room 101", "Seminar", "Computer Science");
         var eventId = 1;
@@ -117,7 +117,7 @@ public class StaffTest
         {
             Console.SetIn(stringReader);
             
-            // Act & Assert
+            // Act and Assert
             Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("update", eventId));
         }
     }    
@@ -126,7 +126,7 @@ public class StaffTest
     public void TestManageEvent_UpdateWithEndTimeBeforeStartTime_ThrowsArgumentException()
     {
         // Arrange
-        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
         var eventService = new EventService();
         eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), 
                             "Room 101", "Seminar", "Computer Science");
@@ -145,7 +145,7 @@ public class StaffTest
         {
             Console.SetIn(stringReader);
             
-            // Act & Assert
+            // Act and Assert
             Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("update", 1));
         }
     }
@@ -154,7 +154,7 @@ public class StaffTest
     public void TestManageEvent_UpdateWithPastDate_ThrowsArgumentException()
     {
         // Arrange
-        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
         var eventService = new EventService();
         eventService.CreateEvent(1, "Original Event", DateTime.Now.AddDays(1), DateTime.Now.AddDays(1).AddHours(2), 
                             "Room 101", "Seminar", "Computer Science");
@@ -173,7 +173,7 @@ public class StaffTest
         {
             Console.SetIn(stringReader);
             
-            // Act & Assert
+            // Act and Assert
             Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("update", 1));
         }
     }
@@ -182,22 +182,133 @@ public class StaffTest
     public void TestManageEvent_DeleteNonExistentEvent_ThrowsArgumentException()
     {
         // Arrange
-        var staff = new Staff(1, "jsmith", "John Smith", "jsmith@example.com", DateTime.Now, "Computer Science");
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
         var nonExistentEventId = 999;
         
-        // Act & Assert
+        // Act and Assert
         Assert.ThrowsException<ArgumentException>(() => staff.ManageEvent("delete", nonExistentEventId));
+    }
+    /*
+
+        MANAGE EVENT TEST ENDS HERE
+    
+    */
+    /*
+
+        CREATE EVENT TEST STARTS HERE
+    
+    */
+
+    [TestMethod]
+    public void TestCreateNewEvent_WithEmptyTitle_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
+        
+        // Mock console input with empty title
+        using (StringReader stringReader = new StringReader("\nRoom 101\nSeminar\nComputer Science\n01/01/2026 10:00\n01/01/2026 12:00"))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act and Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.CreateNewEvent());
+        }
     }
 
     [TestMethod]
-    public void TestCanManageEvent()
+    public void TestCreateNewEvent_WithEmptyLocation_ThrowsArgumentException()
     {
-        //Test for checking if a staff member can manage an event
-    }      
+        // Arrange
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
+        
+        // Mock console input with empty location
+        using (StringReader stringReader = new StringReader("Test Event\n\nSeminar\nComputer Science\n01/01/2026 10:00\n01/01/2026 12:00"))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.CreateNewEvent());
+        }
+    }
 
     [TestMethod]
-    public void TestGetManagedEventsForDepartment()
+    public void TestCreateNewEvent_WithEmptyCategory_ThrowsArgumentException()
     {
-        //Test for getting managed events for a department
-    }      
+        // Arrange
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
+        
+        // Mock console input with empty category
+        using (StringReader stringReader = new StringReader("Test Event\nRoom 101\n\nComputer Science\n01/01/2026 10:00\n01/01/2026 12:00"))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.CreateNewEvent());
+        }
+    }
+
+    [TestMethod]
+    public void TestCreateNewEvent_WithEmptyDepartment_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
+        
+        // Mock console input with empty department
+        using (StringReader stringReader = new StringReader("Test Event\nRoom 101\nSeminar\n\n01/01/2026 10:00\n01/01/2026 12:00"))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.CreateNewEvent());
+        }
+    }
+
+
+    [TestMethod]
+    public void TestCreateNewEvent_WithPastStartDate_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
+        var pastDate = DateTime.Now.AddDays(-1);
+        
+        // Mock console input with past date
+        string input = "Test Event\nRoom 101\nSeminar\nComputer Science\n" + 
+                    pastDate.ToString("MM/dd/yyyy HH:mm") + "\n" + 
+                    pastDate.AddHours(2).ToString("MM/dd/yyyy HH:mm");
+        
+        using (StringReader stringReader = new StringReader(input))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act and Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.CreateNewEvent());
+        }
+    }
+
+    [TestMethod]
+    public void TestCreateNewEvent_WithEndTimeBeforeStartTime_ThrowsArgumentException()
+    {
+        // Arrange
+        var staff = new Staff(1, "vini", "Vini Bastos", "vini@example.com", DateTime.Now, "Computer Science");
+        var futureDate = DateTime.Now.AddDays(1);
+        
+        // Mock console input with end time before start time
+        string input = "Test Event\nRoom 101\nSeminar\nComputer Science\n" + 
+                    futureDate.ToString("MM/dd/yyyy HH:mm") + "\n" + 
+                    futureDate.AddHours(-1).ToString("MM/dd/yyyy HH:mm");
+        
+        using (StringReader stringReader = new StringReader(input))
+        {
+            Console.SetIn(stringReader);
+            
+            // Act and Assert
+            Assert.ThrowsException<ArgumentException>(() => staff.CreateNewEvent());
+        }
+    }
+
+    /*
+
+        CREATE EVENT TEST ENDS HERE
+    
+    */
 }
