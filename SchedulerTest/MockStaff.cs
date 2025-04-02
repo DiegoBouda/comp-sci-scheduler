@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using Moq;
+// using System;
+// using System.Collections.Generic;
+// using Moq;
 
-namespace SchedulerTest
-{
-    public class MockStaff : Staff
-    {
+// namespace SchedulerTest
+// {
+//     public class MockStaff : Staff
+//     {
        
-    }
-} 
+//     }
+// } 
