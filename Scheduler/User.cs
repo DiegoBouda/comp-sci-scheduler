@@ -13,6 +13,7 @@ namespace Scheduler
         public DateTime DateJoined { get; set; } //When the user joined
         public List<CheckIn> CheckIns { get; set; } //ckeckin list
 
+        public EventService EventService{ get; set; }
         public abstract void ViewEvents(); //Implemented differently for client and staff
         public abstract void RegisterForEvent(Event ev);
         public List<CheckIn> GetCheckInsForMonth(DateTime month)
