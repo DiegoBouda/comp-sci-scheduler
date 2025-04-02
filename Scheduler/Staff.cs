@@ -8,9 +8,9 @@ namespace Scheduler
     {
         public string Department { get; set; }
         public List<Event> ManagedEvents { get; set; }
-        private readonly EventService _eventService;
+    
 
-        public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department)
+        public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department, EventService eventService)
         {
             UserId = userId;
             UserName = userName;
@@ -21,12 +21,12 @@ namespace Scheduler
             Department = department;
             ManagedEvents = new List<Event>();
             CheckIns = new List<CheckIn>();
-            _eventService = new EventService();
+            EventService = eventService;
         }
 
         public override void ViewEvents()
         {
-            var events = _eventService.GetAllEvents();
+            var events = EventService.GetAllEvents();
 
             if (events == null || !events.Any())
             {
@@ -58,18 +58,18 @@ namespace Scheduler
                 throw new ArgumentNullException(nameof(evt), "Event cannot be null");
             }
 
-            var checkIn = new CheckIn
+            try
             {
-                UserId = this.UserId,
-                EventId = evt.EventId,
-                CheckInTime = DateTime.Now,
-                Status = "Staff Registration"
+                var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
+                CheckIns.Add(checkIn);
+                Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
+                Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Registration failed: {e.Message}");
             };
-
-            CheckIns.Add(checkIn);
-
-            Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
-            Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            
             
             if (ManagedEvents.Any(e => e.EventId == evt.EventId))
             {
@@ -79,7 +79,7 @@ namespace Scheduler
 
         public void ManageEvent(string action, int eventId)
         {
-            var evt = _eventService.GetEventById(eventId);
+            var evt = EventService.GetEventById(eventId);
 
             if (evt == null)
             {
@@ -126,12 +126,12 @@ namespace Scheduler
                         }
                     }
 
-                    _eventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
+                    EventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
                     Console.WriteLine($"Successfully updated event: {evt.Title}");
                     break;
 
                 case "delete":
-                    _eventService.DeleteEvent(evt.EventId);
+                    EventService.DeleteEvent(evt.EventId);
                     ManagedEvents.RemoveAll(e => e.EventId == evt.EventId);
                     Console.WriteLine($"Successfully deleted event: {evt.Title}");
                     break;
@@ -172,9 +172,9 @@ namespace Scheduler
                 Console.WriteLine("End time must be after start time.");
             }
 
-            _eventService.CreateEvent(_eventService.GetAllEvents().Count + 1, title, startTime, endTime, location, category, department);
-            Console.WriteLine($"Event '{title}' created successfully. Event ID: {_eventService.GetAllEvents().Count}");
-            ManagedEvents.Add(_eventService.GetAllEvents().Last());
+            EventService.CreateEvent(EventService.GetAllEvents().Count + 1, title, startTime, endTime, location, category, department);
+            Console.WriteLine($"Event '{title}' created successfully. Event ID: {EventService.GetAllEvents().Count}");
+            ManagedEvents.Add(EventService.GetAllEvents().Last());
         }
 
         public bool CanManageEvent(Event evt)
