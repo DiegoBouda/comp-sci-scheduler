@@ -13,6 +13,12 @@ namespace Scheduler
         }
         public Reminder(int reminderId, DateTime notifyTime, string message, Event evt)
         {
+            if (NotifyTime <= DateTime.Now)
+            {
+                throw new ArgumentException("Reminder time must be in the future", nameof(NotifyTime));
+            }
+            
+
             ReminderId = reminderId;
             Message = message;
             NotifyTime = notifyTime;
