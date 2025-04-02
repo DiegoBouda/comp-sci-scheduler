@@ -12,6 +12,21 @@ namespace Scheduler
 
         public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department)
         {
+            if (userId <= 0)
+                throw new ArgumentException("User ID must be positive", nameof(userId));
+            
+            if (string.IsNullOrWhiteSpace(userName))
+                throw new ArgumentException("Username cannot be empty", nameof(userName));
+            
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Name cannot be empty", nameof(name));
+            
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+                throw new ArgumentException("Invalid email format", nameof(email));
+            
+            if (string.IsNullOrWhiteSpace(department))
+                throw new ArgumentException("Department cannot be empty", nameof(department));
+
             UserId = userId;
             UserName = userName;
             Name = name;
@@ -102,29 +117,29 @@ namespace Scheduler
                     string category = Console.ReadLine();
                     if (string.IsNullOrEmpty(category)) category = evt.Category;
 
-                    Console.WriteLine("Enter new start time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
-                    DateTime startTime = evt.StartTime;
-                    string startTimeInput = Console.ReadLine() ?? "";
-                    if (!string.IsNullOrEmpty(startTimeInput))
-                    {
-                        while (!DateTime.TryParse(startTimeInput, out startTime))
+                        Console.WriteLine("Enter new start time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                        DateTime startTime = evt.StartTime;
+                        string startTimeInput = Console.ReadLine() ?? "";
+                        if (!string.IsNullOrEmpty(startTimeInput))
                         {
-                            Console.WriteLine("Invalid format. Please enter a valid date/time or press Enter to keep current.");
-                            startTimeInput = Console.ReadLine() ?? "";
+                            while (!DateTime.TryParse(startTimeInput, out startTime))
+                            {
+                                Console.WriteLine("Invalid format. Please enter a valid date/time or press Enter to keep current.");
+                                startTimeInput = Console.ReadLine() ?? "";
+                            }
                         }
-                    }
 
-                    Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
-                    DateTime endTime = evt.EndTime;
-                    string endTimeInput = Console.ReadLine() ?? "";
-                    if (!string.IsNullOrEmpty(endTimeInput))
-                    {
-                        while (!DateTime.TryParse(endTimeInput, out endTime) || endTime <= startTime)
+                        Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                        DateTime endTime = evt.EndTime;
+                        string endTimeInput = Console.ReadLine() ?? "";
+                        if (!string.IsNullOrEmpty(endTimeInput))
                         {
-                            Console.WriteLine("End time must be after start time. Please enter a valid date/time or press Enter to keep current.");
-                            endTimeInput = Console.ReadLine() ?? "";
+                            while (!DateTime.TryParse(endTimeInput, out endTime) || endTime <= startTime)
+                            {
+                                Console.WriteLine("End time must be after start time. Please enter a valid date/time or press Enter to keep current.");
+                                endTimeInput = Console.ReadLine() ?? "";
+                            }
                         }
-                    }
 
                     _eventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
                     Console.WriteLine($"Successfully updated event: {evt.Title}");
@@ -185,6 +200,70 @@ namespace Scheduler
         public List<Event> GetManagedEventsForDepartment()
         {
             return ManagedEvents.Where(e => e.Department == Department).ToList();
+        }
+
+        public override void UpdateUser()
+        {
+            Console.WriteLine("\n=== Update Staff Profile ===");
+            Console.WriteLine("1. Update Name");
+            Console.WriteLine("2. Update Username");
+            Console.WriteLine("3. Update Email");
+            Console.WriteLine("4. Update Department");
+            Console.WriteLine("5. Back to Main Menu");
+            Console.Write("Select an option: ");
+
+            if (int.TryParse(Console.ReadLine(), out int choice))
+            {
+                switch (choice)
+                {
+                    case 1:
+                        Console.Write("Enter new name: ");
+                        string newName = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newName))
+                        {
+                            Console.WriteLine("Name cannot be empty!");
+                            return;
+                        }
+                        Name = newName;
+                        break;
+                    case 2:
+                        Console.WriteLine("Enter new username: ");
+                        string newUsername = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newUsername))
+                        {
+                            Console.WriteLine("Username cannot be empty!");
+                            return;
+                        }
+                        UserName = newUsername;
+                        break;
+                    case 3:
+                        Console.Write("Enter new email: ");
+                        string newEmail = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newEmail) || !newEmail.Contains("@"))
+                        {
+                            Console.WriteLine("Invalid email format!");
+                            return;
+                        }
+                        Email = newEmail;
+                        break;
+                    case 4:
+                        Console.Write("Enter new department: ");
+                        string newDepartment = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newDepartment))
+                        {
+                            Console.WriteLine("Department cannot be empty!");
+                            return;
+                        }
+                        Department = newDepartment;
+                        break;
+                    case 5:
+                        return;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        break;
+                }
+                Console.WriteLine("Profile updated successfully!");
+            }
         }
     }
 }

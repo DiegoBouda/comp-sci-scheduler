@@ -12,8 +12,9 @@ namespace Scheduler
         public string Role { get; set; } //Client or Staff
         public DateTime DateJoined { get; set; } //When the user joined
         public List<CheckIn> CheckIns { get; set; } //ckeckin list
-
-        public abstract void ViewEvents(); //Implemented differently for client and staff
+        private static UserService _userService = new UserService();
+        public abstract void ViewEvents(); 
+        public abstract void UpdateUser();
         public abstract void RegisterForEvent(Event ev);
         public List<CheckIn> GetCheckInsForMonth(DateTime month)
         {
@@ -24,5 +25,14 @@ namespace Scheduler
         {
             CheckIns.Add(checkIn);
         }
+        public void RemoveCheckIn(CheckIn checkIn)
+        {
+            CheckIns.Remove(checkIn);
+        }
+        public void DeleteUser()
+        {
+            _userService.DeleteUser(UserId);
+        }
+
     }
 }
