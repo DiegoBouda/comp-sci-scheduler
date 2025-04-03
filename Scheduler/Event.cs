@@ -13,7 +13,7 @@ namespace Scheduler
         public string? Category { get; set; }
         public string? Department { get; set; }
         public int MaxCapacity { get; set; } = 50;
-        public int CurrentRegistrations => CheckIns.Count;
+        public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
         public List<IResource> Resources { get; set; }
@@ -27,6 +27,24 @@ namespace Scheduler
 
         public Event(int eventId, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
         {
+            if (eventId <= 0)
+                throw new ArgumentException("Event ID must be positive", nameof(eventId));
+            
+            if (string.IsNullOrWhiteSpace(title))
+                throw new ArgumentException("Title cannot be empty", nameof(title));
+            
+            if (startTime >= endTime)
+                throw new ArgumentException("Start time must be before end time", nameof(startTime));
+            
+            if (string.IsNullOrWhiteSpace(location))
+                throw new ArgumentException("Location cannot be empty", nameof(location));
+            
+            if (string.IsNullOrWhiteSpace(category))
+                throw new ArgumentException("Category cannot be empty", nameof(category));
+            
+            if (string.IsNullOrWhiteSpace(department))
+                throw new ArgumentException("Department cannot be empty", nameof(department));
+
             EventId = eventId;
             Title = title;
             StartTime = startTime;
@@ -34,6 +52,8 @@ namespace Scheduler
             Location = location;
             Category = category;
             Department = department;
+            CurrentRegistrations = 0;
+            MaxCapacity = 50;
             Reminders = new List<Reminder>();
             CheckIns = new List<CheckIn>();
             Resources = new List<IResource>();
