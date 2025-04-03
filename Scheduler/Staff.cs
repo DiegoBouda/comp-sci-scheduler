@@ -8,9 +8,9 @@ namespace Scheduler
     {
         public string Department { get; set; }
         public List<Event> ManagedEvents { get; set; }
-        private readonly EventService _eventService;
+    
 
-        public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department)
+        public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department, EventService eventService)
         {
             //Constructor Validation
             if (string.IsNullOrEmpty(userName))
@@ -39,13 +39,13 @@ namespace Scheduler
             Department = department;
             ManagedEvents = new List<Event>();
             CheckIns = new List<CheckIn>();
-            _eventService = new EventService();
+            EventService = eventService;
         }
                 
 
         public override void ViewEvents()
         {
-            var events = _eventService.GetAllEvents();
+            var events = EventService.GetAllEvents();
 
             if (events == null || !events.Any())
             {
@@ -77,18 +77,18 @@ namespace Scheduler
                 throw new ArgumentNullException(nameof(evt), "Event cannot be null");
             }
 
-            var checkIn = new CheckIn
+            try
             {
-                UserId = this.UserId,
-                EventId = evt.EventId,
-                CheckInTime = DateTime.Now,
-                Status = "Staff Registration"
+                var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
+                CheckIns.Add(checkIn);
+                Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
+                Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Registration failed: {e.Message}");
             };
-
-            CheckIns.Add(checkIn);
-
-            Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
-            Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            
             
             if (ManagedEvents.Any(e => e.EventId == evt.EventId))
             {
@@ -98,7 +98,7 @@ namespace Scheduler
 
         public void ManageEvent(string action, int eventId)
         {
-            var evt = _eventService.GetEventById(eventId);
+            var evt = EventService.GetEventById(eventId);
 
             if (evt == null)
             {
@@ -117,16 +117,21 @@ namespace Scheduler
 
                     Console.WriteLine("Enter new location (press Enter to keep current): ");
                     string location = Console.ReadLine();
-                    if (string.IsNullOrEmpty(location)) 
+                    if (string.IsNullOrEmpty(location))
+                    {
                         location = evt.Location;
+                    }
 
                     Console.WriteLine("Enter new category (press Enter to keep current): ");
                     string category = Console.ReadLine();
                     if (string.IsNullOrEmpty(category)) 
+                    {
                         category = evt.Category;
-
+                    }
+                    
                     Console.WriteLine("Enter new start time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
                     DateTime startTime = evt.StartTime;
+                    DateTime endTime = evt.EndTime;
                     string startTimeInput = Console.ReadLine() ?? "";
                     if (!string.IsNullOrEmpty(startTimeInput))
                     {
@@ -140,31 +145,25 @@ namespace Scheduler
                         {
                             throw new ArgumentException("Start time cannot be in the past");
                         }
-                    }
 
-                    Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
-                    DateTime endTime = evt.EndTime;
-                    string endTimeInput = Console.ReadLine() ?? "";
-                    if (!string.IsNullOrEmpty(endTimeInput))
-                    {
-                        if (!DateTime.TryParse(endTimeInput, out endTime))
+                        Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                        string endTimeInput = Console.ReadLine() ?? "";
+                        if (!string.IsNullOrEmpty(endTimeInput))
                         {
-                            throw new ArgumentException("Invalid end time format");
-                        }
-                        
-                        // Add validation for end time before start time
-                        if (endTime <= startTime)
-                        {
-                            throw new ArgumentException("End time must be after start time");
+                            while (!DateTime.TryParse(endTimeInput, out endTime) || endTime <= startTime)
+                            {
+                                Console.WriteLine("End time must be after start time. Please enter a valid date/time or press Enter to keep current.");
+                                endTimeInput = Console.ReadLine() ?? "";
+                            }
                         }
                     }
 
-                    _eventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
+                    EventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
                     Console.WriteLine($"Successfully updated event: {evt.Title}");
                     break;
 
                 case "delete":
-                    _eventService.DeleteEvent(evt.EventId);
+                    EventService.DeleteEvent(evt.EventId);
                     ManagedEvents.RemoveAll(e => e.EventId == evt.EventId);
                     Console.WriteLine($"Successfully deleted event: {evt.Title}");
                     break;
@@ -177,8 +176,6 @@ namespace Scheduler
 
         public void CreateNewEvent()
         {
-            var eventService = new EventService();
-
             Console.WriteLine("Enter event title: ");
             string title = Console.ReadLine();
             if (string.IsNullOrEmpty(title))
@@ -231,9 +228,9 @@ namespace Scheduler
                 throw new ArgumentException("End time must be after start time");
             }
 
-            _eventService.CreateEvent(_eventService.GetAllEvents().Count + 1, title, startTime, endTime, location, category, department);
-            Console.WriteLine($"Event '{title}' created successfully. Event ID: {_eventService.GetAllEvents().Count}");
-            ManagedEvents.Add(_eventService.GetAllEvents().Last());
+            EventService.CreateEvent(title, startTime, endTime, location, category, department);
+            Console.WriteLine($"Event '{title}' created successfully. Event ID: {EventService.GetAllEvents().Count}");
+            ManagedEvents.Add(EventService.GetAllEvents().Last());
         }
 
         public bool CanManageEvent(Event evt)
@@ -244,6 +241,46 @@ namespace Scheduler
         public List<Event> GetManagedEventsForDepartment()
         {
             return ManagedEvents.Where(e => e.Department == Department).ToList();
+        }
+
+        public override void UpdateUser()
+        {
+            Console.WriteLine("\n=== Update Staff Profile ===");
+            Console.WriteLine("1. Update Name");
+            Console.WriteLine("2. Update Email");
+            Console.WriteLine("3. Update Username");
+            Console.WriteLine("4. Update Department");
+            Console.WriteLine("5. Back to Main Menu");
+            Console.Write("Select an option: ");
+
+            if (int.TryParse(Console.ReadLine(), out int choice))
+            {
+                switch (choice)
+                {
+                    case 1:
+                        Console.Write("Enter new name: ");
+                        Name = Console.ReadLine() ?? Name;
+                        break;
+                    case 2:
+                        Console.Write("Enter new email: ");
+                        Email = Console.ReadLine() ?? Email;
+                        break;
+                    case 3:
+                        Console.Write("Enter new username: ");
+                        UserName = Console.ReadLine() ?? UserName;
+                        break;
+                    case 4:
+                        Console.Write("Enter new department: ");
+                        Department = Console.ReadLine() ?? Department;
+                        break;
+                    case 5:
+                        return;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        break;
+                }
+                Console.WriteLine("Profile updated successfully!");
+            }
         }
     }
 }

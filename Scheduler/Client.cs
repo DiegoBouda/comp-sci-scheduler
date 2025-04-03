@@ -7,8 +7,23 @@ namespace Scheduler
     {
         public string PreferredEventCategory { get; set; } 
 
-        public Client(int userId, string userName, string name, string email, DateTime dateJoined, string preferredEventCategory)
+        public Client(int userId, string userName, string name, string email, DateTime dateJoined, string preferredEventCategory, EventService eventService)
         {
+            if (userId <= 0)
+                throw new ArgumentException("User ID must be positive", nameof(userId));
+            
+            if (string.IsNullOrWhiteSpace(userName))
+                throw new ArgumentException("Username cannot be empty", nameof(userName));
+            
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Name cannot be empty", nameof(name));
+            
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+                throw new ArgumentException("Invalid email format", nameof(email));
+            
+            if (string.IsNullOrWhiteSpace(preferredEventCategory))
+                throw new ArgumentException("Preferred event category cannot be empty", nameof(preferredEventCategory));
+
             UserId = userId;
             UserName = userName;
             Name = name;
@@ -17,21 +32,21 @@ namespace Scheduler
             Role = "Client";
             PreferredEventCategory = preferredEventCategory;
             CheckIns = new List<CheckIn>();
+            EventService = eventService;
         }
 
         public override void ViewEvents()
         {
-            var eventService = new EventService();
             List<Event> events;
 
             if (!string.IsNullOrEmpty(PreferredEventCategory))
             {
-                events = eventService.FilterEventsByCategory(PreferredEventCategory);
+                events = EventService.FilterEventsByCategory(PreferredEventCategory);
                 Console.WriteLine($"\nShowing events for category: {PreferredEventCategory}");
             }
             else
             {
-                events = eventService.GetAllEvents();
+                events = EventService.GetAllEvents();
                 Console.WriteLine("\nShowing all events:");
             }
 
@@ -63,28 +78,93 @@ namespace Scheduler
                 throw new InvalidOperationException("You are not eligible to register for events at this time");
             }
 
-            var checkIn = new CheckIn
+            try
             {
-                UserId = this.UserId,
-                EventId = evt.EventId,
-                CheckInTime = DateTime.Now,
-                Status = "Registered"
-            };
-
-            CheckIns.Add(checkIn);
+                var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
+                CheckIns.Add(checkIn);
+                Console.WriteLine($"Successfully registered for event: {evt.Title}");
+                Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Registration failed: {e.Message}");
+            }
 
             Console.WriteLine($"Successfully registered for event: {evt.Title}");
-            Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            
         }
 
         public bool IsEligibleForEvents()
         {
-            var eventService = new EventService();
             
-            int checkInsThisMonth = eventService.GetTotalCheckInDays(UserId, DateTime.Now);
+            int checkInsThisMonth = EventService.GetTotalCheckInDays(UserId, DateTime.Now);
             
             return checkInsThisMonth < 5 || 
                    DateJoined.AddMonths(6) <= DateTime.Now;
+        }
+
+        public override void UpdateUser()
+        {
+            Console.WriteLine("\n=== Update Client Profile ===");
+            Console.WriteLine("1. Update Name");
+            Console.WriteLine("2. Update Username");
+            Console.WriteLine("3. Update Email");
+            Console.WriteLine("4. Update Preferred Event Category");
+            Console.WriteLine("5. Back to Main Menu");
+            Console.Write("Select an option: ");
+
+            if (int.TryParse(Console.ReadLine(), out int choice))
+            {
+                switch (choice)
+                {
+                    case 1:
+                        Console.Write("Enter new name: ");
+                        string newName = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newName))
+                        {
+                            Console.WriteLine("Name cannot be empty!");
+                            return;
+                        }
+                        Name = newName;
+                        break;
+                    case 2:
+                        Console.WriteLine("Enter new username: ");
+                        string newUsername = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newUsername))
+                        {
+                            Console.WriteLine("Username cannot be empty!");
+                            return;
+                        }
+                        UserName = newUsername;
+                        break;
+                    case 3:
+                        Console.Write("Enter new email: ");
+                        string newEmail = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newEmail) || !newEmail.Contains("@"))
+                        {
+                            Console.WriteLine("Invalid email format!");
+                            return;
+                        }
+                        Email = newEmail;
+                        break;
+                    case 4:
+                        Console.Write("Enter new preferred event category: ");
+                        string newCategory = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(newCategory))
+                        {
+                            Console.WriteLine("Preferred event category cannot be empty!");
+                            return;
+                        }
+                        PreferredEventCategory = newCategory;
+                        break;
+                    case 5:
+                        return;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        break;
+                }
+                Console.WriteLine("Profile updated successfully!");
+            }
         }
     }
 }

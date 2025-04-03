@@ -13,6 +13,20 @@ namespace Scheduler
         }
         public Reminder(int reminderId, DateTime notifyTime, string message, Event evt)
         {
+            if (NotifyTime <= DateTime.Now)
+            {
+                throw new ArgumentException("Reminder time must be in the future", nameof(NotifyTime));
+            }
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                throw new ArgumentException("Reminder message cannot be empty.", nameof(message));
+            }
+            if (evt == null)
+            {
+                throw new ArgumentNullException(nameof(evt), "Reminder must be linked to a valid event.");
+            }
+            
+
             ReminderId = reminderId;
             Message = message;
             NotifyTime = notifyTime;
