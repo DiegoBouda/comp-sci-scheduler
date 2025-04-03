@@ -102,29 +102,29 @@ namespace Scheduler
                     string category = Console.ReadLine();
                     if (string.IsNullOrEmpty(category)) category = evt.Category;
 
-                    Console.WriteLine("Enter new start time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
-                    DateTime startTime = evt.StartTime;
-                    string startTimeInput = Console.ReadLine() ?? "";
-                    if (!string.IsNullOrEmpty(startTimeInput))
-                    {
-                        while (!DateTime.TryParse(startTimeInput, out startTime))
+                        Console.WriteLine("Enter new start time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                        DateTime startTime = evt.StartTime;
+                        string startTimeInput = Console.ReadLine() ?? "";
+                        if (!string.IsNullOrEmpty(startTimeInput))
                         {
-                            Console.WriteLine("Invalid format. Please enter a valid date/time or press Enter to keep current.");
-                            startTimeInput = Console.ReadLine() ?? "";
+                            while (!DateTime.TryParse(startTimeInput, out startTime))
+                            {
+                                Console.WriteLine("Invalid format. Please enter a valid date/time or press Enter to keep current.");
+                                startTimeInput = Console.ReadLine() ?? "";
+                            }
                         }
-                    }
 
-                    Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
-                    DateTime endTime = evt.EndTime;
-                    string endTimeInput = Console.ReadLine() ?? "";
-                    if (!string.IsNullOrEmpty(endTimeInput))
-                    {
-                        while (!DateTime.TryParse(endTimeInput, out endTime) || endTime <= startTime)
+                        Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                        DateTime endTime = evt.EndTime;
+                        string endTimeInput = Console.ReadLine() ?? "";
+                        if (!string.IsNullOrEmpty(endTimeInput))
                         {
-                            Console.WriteLine("End time must be after start time. Please enter a valid date/time or press Enter to keep current.");
-                            endTimeInput = Console.ReadLine() ?? "";
+                            while (!DateTime.TryParse(endTimeInput, out endTime) || endTime <= startTime)
+                            {
+                                Console.WriteLine("End time must be after start time. Please enter a valid date/time or press Enter to keep current.");
+                                endTimeInput = Console.ReadLine() ?? "";
+                            }
                         }
-                    }
 
                     EventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
                     Console.WriteLine($"Successfully updated event: {evt.Title}");
@@ -183,6 +183,46 @@ namespace Scheduler
         public List<Event> GetManagedEventsForDepartment()
         {
             return ManagedEvents.Where(e => e.Department == Department).ToList();
+        }
+
+        public override void UpdateUser()
+        {
+            Console.WriteLine("\n=== Update Staff Profile ===");
+            Console.WriteLine("1. Update Name");
+            Console.WriteLine("2. Update Email");
+            Console.WriteLine("3. Update Username");
+            Console.WriteLine("4. Update Department");
+            Console.WriteLine("5. Back to Main Menu");
+            Console.Write("Select an option: ");
+
+            if (int.TryParse(Console.ReadLine(), out int choice))
+            {
+                switch (choice)
+                {
+                    case 1:
+                        Console.Write("Enter new name: ");
+                        Name = Console.ReadLine() ?? Name;
+                        break;
+                    case 2:
+                        Console.Write("Enter new email: ");
+                        Email = Console.ReadLine() ?? Email;
+                        break;
+                    case 3:
+                        Console.Write("Enter new username: ");
+                        UserName = Console.ReadLine() ?? UserName;
+                        break;
+                    case 4:
+                        Console.Write("Enter new department: ");
+                        Department = Console.ReadLine() ?? Department;
+                        break;
+                    case 5:
+                        return;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        break;
+                }
+                Console.WriteLine("Profile updated successfully!");
+            }
         }
     }
 }
