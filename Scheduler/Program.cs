@@ -7,6 +7,8 @@ namespace Scheduler
     {
         private static List<User> _users = new List<User>();
         private static User _currentUser;
+        private static UserService _userService = new UserService();
+        private static EventService eventService = new EventService();
 
         private static EventService eventService = new EventService();
 
@@ -122,7 +124,9 @@ namespace Scheduler
                     Console.WriteLine("4. Update Event");
                     Console.WriteLine("5. Delete Event");
                     Console.WriteLine("6. View Managed Events");
-                    Console.WriteLine("7. Logout");
+                    Console.WriteLine("7. Update Profile");
+                    Console.WriteLine("8. Delete Account");
+                    Console.WriteLine("9. Logout");
                     Console.WriteLine("Enter Your Choice: ");
 
                     if (!int.TryParse(Console.ReadLine(), out choice))
@@ -165,6 +169,32 @@ namespace Scheduler
                             }
                             break;
                         case 7:
+                            staff.UpdateUser();
+                            break;
+                        case 8:
+                            Console.WriteLine("Are you sure you want to delete your account? This action cannot be undone. (yes/no)");
+                            string confirm = Console.ReadLine()?.ToLower();
+                            if (confirm == "yes")
+                            {
+                                try
+                                {
+                                    staff.DeleteUser();
+                                    _users.Remove(staff);
+                                    _currentUser = null;
+                                    Console.WriteLine("Account deleted successfully. Returning to main menu...");
+                                    return;
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine($"Failed to delete account: {ex.Message}");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine("Account deletion cancelled.");
+                            }
+                            break;
+                        case 9:
                             _currentUser = null;
                             return;
                         default:
@@ -177,7 +207,9 @@ namespace Scheduler
                     Console.WriteLine("\nClient Menu:");
                     Console.WriteLine("1. View Events");
                     Console.WriteLine("2. Register for Event");
-                    Console.WriteLine("3. Logout");
+                    Console.WriteLine("3. Update Profile");
+                    Console.WriteLine("4. Delete Account");
+                    Console.WriteLine("5. Logout");
                     Console.WriteLine("Enter Your Choice: ");
 
                     if (!int.TryParse(Console.ReadLine(), out choice))
@@ -196,6 +228,32 @@ namespace Scheduler
                             if (evtToRegister != null) client.RegisterForEvent(evtToRegister);
                             break;
                         case 3:
+                            client.UpdateUser();
+                            break;
+                        case 4:
+                            Console.WriteLine("Are you sure you want to delete your account? This action cannot be undone. (yes/no)");
+                            string confirm = Console.ReadLine()?.ToLower();
+                            if (confirm == "yes")
+                            {
+                                try
+                                {
+                                    client.DeleteUser();
+                                    _users.Remove(client);
+                                    _currentUser = null;
+                                    Console.WriteLine("Account deleted successfully. Returning to main menu...");
+                                    return;
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine($"Failed to delete account: {ex.Message}");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine("Account deletion cancelled.");
+                            }
+                            break;
+                        case 5:
                             _currentUser = null;
                             return;
                         default:
@@ -258,6 +316,5 @@ namespace Scheduler
                     break;
             }
         }
-        
     }
 }
