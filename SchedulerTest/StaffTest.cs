@@ -99,6 +99,30 @@ public class StaffTest
 
     /*
 
+        VIEW EVENTS TEST START HERE
+    
+    */
+        
+    /*
+
+        VIEW EVENTS TEST END HERE
+    
+    */
+
+    /*
+
+        REGISTER FOR EVENTS TEST START HERE
+    
+    */
+
+    /*
+
+        REGISTER FOR EVENTS TEST END HERE
+    
+    */
+
+    /*
+
         MANAGE EVENT TEST STARTS HERE
     
     */
