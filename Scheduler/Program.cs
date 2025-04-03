@@ -8,6 +8,8 @@ namespace Scheduler
         private static List<User> _users = new List<User>();
         private static User _currentUser;
         private static UserService _userService = new UserService();
+        private static EventService eventService = new EventService();
+
         public static void Main(string[] args)
         {
             while (true)
@@ -107,7 +109,6 @@ namespace Scheduler
 
         private static void ShowUserMenu()
         {
-            var eventService = new EventService();
             int choice;
 
             while (true)
@@ -283,7 +284,7 @@ namespace Scheduler
                     Console.WriteLine("Enter Your Password: ");
                     string password = Console.ReadLine();
 
-                    var staff = new Staff(_users.Count + 1, userName, name, email, DateTime.Now, department);
+                    var staff = new Staff(_users.Count + 1, userName, name, email, DateTime.Now, department, eventService);
                     _users.Add(staff);
                     Console.WriteLine("Registration Successful! Your ID is: " + staff.UserId);
                     break;
@@ -300,7 +301,7 @@ namespace Scheduler
                     Console.WriteLine("Enter Your Password: ");
                     password = Console.ReadLine();
 
-                    var client = new Client(_users.Count + 1, userName, name, email, DateTime.Now, preferredCategory);
+                    var client = new Client(_users.Count + 1, userName, name, email, DateTime.Now, preferredCategory, eventService);
                     _users.Add(client);
                     Console.WriteLine("Registration Successful! Your ID is: " + client.UserId);
                     break;

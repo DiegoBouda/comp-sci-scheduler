@@ -7,7 +7,7 @@ namespace Scheduler
     {
         public string PreferredEventCategory { get; set; } 
 
-        public Client(int userId, string userName, string name, string email, DateTime dateJoined, string preferredEventCategory)
+        public Client(int userId, string userName, string name, string email, DateTime dateJoined, string preferredEventCategory, EventService eventService)
         {
             if (userId <= 0)
                 throw new ArgumentException("User ID must be positive", nameof(userId));
@@ -32,21 +32,21 @@ namespace Scheduler
             Role = "Client";
             PreferredEventCategory = preferredEventCategory;
             CheckIns = new List<CheckIn>();
+            EventService = eventService;
         }
 
         public override void ViewEvents()
         {
-            var eventService = new EventService();
             List<Event> events;
 
             if (!string.IsNullOrEmpty(PreferredEventCategory))
             {
-                events = eventService.FilterEventsByCategory(PreferredEventCategory);
+                events = EventService.FilterEventsByCategory(PreferredEventCategory);
                 Console.WriteLine($"\nShowing events for category: {PreferredEventCategory}");
             }
             else
             {
-                events = eventService.GetAllEvents();
+                events = EventService.GetAllEvents();
                 Console.WriteLine("\nShowing all events:");
             }
 
@@ -78,25 +78,26 @@ namespace Scheduler
                 throw new InvalidOperationException("You are not eligible to register for events at this time");
             }
 
-            var checkIn = new CheckIn
+            try
             {
-                UserId = this.UserId,
-                EventId = evt.EventId,
-                CheckInTime = DateTime.Now,
-                Status = "Registered"
-            };
-
-            CheckIns.Add(checkIn);
+                var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
+                CheckIns.Add(checkIn);
+                Console.WriteLine($"Successfully registered for event: {evt.Title}");
+                Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Registration failed: {e.Message}");
+            }
 
             Console.WriteLine($"Successfully registered for event: {evt.Title}");
-            Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+            
         }
 
         public bool IsEligibleForEvents()
         {
-            var eventService = new EventService();
             
-            int checkInsThisMonth = eventService.GetTotalCheckInDays(UserId, DateTime.Now);
+            int checkInsThisMonth = EventService.GetTotalCheckInDays(UserId, DateTime.Now);
             
             return checkInsThisMonth < 5 || 
                    DateJoined.AddMonths(6) <= DateTime.Now;

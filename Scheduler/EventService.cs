@@ -16,7 +16,7 @@ namespace Scheduler
 
         // Methods
         public List<Event> GetAllEvents() { return Events; }
-        public void CreateEvent(int eventId, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
+        public void CreateEvent(string title, DateTime startTime, DateTime endTime, string location, string category, string department)
         {
             if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(location) || string.IsNullOrEmpty(category))
             {

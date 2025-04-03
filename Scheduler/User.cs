@@ -15,6 +15,8 @@ namespace Scheduler
         private static UserService _userService = new UserService();
         public abstract void ViewEvents(); 
         public abstract void UpdateUser();
+
+        public EventService EventService{ get; set; }
         public abstract void RegisterForEvent(Event ev);
         public List<CheckIn> GetCheckInsForMonth(DateTime month)
         {
