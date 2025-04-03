@@ -12,21 +12,6 @@ namespace Scheduler
 
         public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department)
         {
-            if (userId <= 0)
-                throw new ArgumentException("User ID must be positive", nameof(userId));
-            
-            if (string.IsNullOrWhiteSpace(userName))
-                throw new ArgumentException("Username cannot be empty", nameof(userName));
-            
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Name cannot be empty", nameof(name));
-            
-            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
-                throw new ArgumentException("Invalid email format", nameof(email));
-            
-            if (string.IsNullOrWhiteSpace(department))
-                throw new ArgumentException("Department cannot be empty", nameof(department));
-
             UserId = userId;
             UserName = userName;
             Name = name;
@@ -206,8 +191,8 @@ namespace Scheduler
         {
             Console.WriteLine("\n=== Update Staff Profile ===");
             Console.WriteLine("1. Update Name");
-            Console.WriteLine("2. Update Username");
-            Console.WriteLine("3. Update Email");
+            Console.WriteLine("2. Update Email");
+            Console.WriteLine("3. Update Username");
             Console.WriteLine("4. Update Department");
             Console.WriteLine("5. Back to Main Menu");
             Console.Write("Select an option: ");
@@ -218,43 +203,19 @@ namespace Scheduler
                 {
                     case 1:
                         Console.Write("Enter new name: ");
-                        string newName = Console.ReadLine();
-                        if (string.IsNullOrWhiteSpace(newName))
-                        {
-                            Console.WriteLine("Name cannot be empty!");
-                            return;
-                        }
-                        Name = newName;
+                        Name = Console.ReadLine() ?? Name;
                         break;
                     case 2:
-                        Console.WriteLine("Enter new username: ");
-                        string newUsername = Console.ReadLine();
-                        if (string.IsNullOrWhiteSpace(newUsername))
-                        {
-                            Console.WriteLine("Username cannot be empty!");
-                            return;
-                        }
-                        UserName = newUsername;
+                        Console.Write("Enter new email: ");
+                        Email = Console.ReadLine() ?? Email;
                         break;
                     case 3:
-                        Console.Write("Enter new email: ");
-                        string newEmail = Console.ReadLine();
-                        if (string.IsNullOrWhiteSpace(newEmail) || !newEmail.Contains("@"))
-                        {
-                            Console.WriteLine("Invalid email format!");
-                            return;
-                        }
-                        Email = newEmail;
+                        Console.Write("Enter new username: ");
+                        UserName = Console.ReadLine() ?? UserName;
                         break;
                     case 4:
                         Console.Write("Enter new department: ");
-                        string newDepartment = Console.ReadLine();
-                        if (string.IsNullOrWhiteSpace(newDepartment))
-                        {
-                            Console.WriteLine("Department cannot be empty!");
-                            return;
-                        }
-                        Department = newDepartment;
+                        Department = Console.ReadLine() ?? Department;
                         break;
                     case 5:
                         return;

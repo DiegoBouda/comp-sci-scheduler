@@ -4,6 +4,8 @@ using Scheduler;
 [TestClass]
 public class ClientTest
 {
+    private DateTime _testDate = DateTime.Now;
+
     [TestMethod]
     public void TestCreateClient()
     {
@@ -58,5 +60,26 @@ public class ClientTest
 
         Assert.AreEqual("New Name", client.Name);
     }
-    
+
+    [TestMethod]
+    public void TestCreateClientWithInvalidInputs()
+    {
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Client(1, "testuser", "", "test@email.com", _testDate, "Sports"));
+
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Client(1, "", "Test User", "test@email.com", _testDate, "Sports"));
+
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Client(1, "testuser", "Test User", "invalidemail", _testDate, "Sports"));
+
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Client(1, "testuser", "Test User", "", _testDate, "Sports"));
+
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Client(1, "testuser", "Test User", "test@email.com", _testDate, ""));
+
+        Assert.ThrowsException<ArgumentException>(() => 
+            new Client(0, "testuser", "Test User", "test@email.com", _testDate, "Sports"));
+    }
 }
