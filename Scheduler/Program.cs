@@ -10,8 +10,6 @@ namespace Scheduler
         private static UserService _userService = new UserService();
         private static EventService eventService = new EventService();
 
-        private static EventService eventService = new EventService();
-
         public static void Main(string[] args)
         {
             while (true)

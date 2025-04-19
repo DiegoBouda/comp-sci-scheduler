@@ -41,6 +41,7 @@ namespace Scheduler
             CheckIns = new List<CheckIn>();
             EventService = eventService;
         }
+       
                 
 
         public override void ViewEvents()
@@ -76,11 +77,17 @@ namespace Scheduler
             {
                 throw new ArgumentNullException(nameof(evt), "Event cannot be null");
             }
-
+            var timeSlot = new TimeSlot(evt.StartTime, evt.EndTime);
+            if (!IsAvailable(evt.StartTime, evt.EndTime))
+            {
+                Console.WriteLine("Staff is not available during the event time.");
+                return;
+            }
             try
             {
                 var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
                 CheckIns.Add(checkIn);
+                ReserveTimeSlot(timeSlot);
                 Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
                 Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
             }

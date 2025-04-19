@@ -1,9 +1,6 @@
-using System;
-using System.Collections.Generic;
-
 namespace Scheduler
 {
-    public abstract class User
+    public abstract class User : IResourceAvailability
     {
         public int UserId { get; set; } 
         public string UserName { get; set; }
@@ -13,6 +10,8 @@ namespace Scheduler
         public DateTime DateJoined { get; set; } //When the user joined
         public List<CheckIn> CheckIns { get; set; } //ckeckin list
         private static UserService _userService = new UserService();
+
+        public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
         public abstract void ViewEvents(); 
         public abstract void UpdateUser();
 
@@ -35,6 +34,21 @@ namespace Scheduler
         {
             _userService.DeleteUser(UserId);
         }
+        public bool IsAvailable(DateTime start, DateTime end)
+        {
+            return !ReservedTimeSlots.Any(slot => slot.ConflictsWith(new TimeSlot(start, end)));
+        }
 
+        public void ReserveTimeSlot(TimeSlot slot)
+        {
+            ReservedTimeSlots.Add(slot);
+        }
+
+        public bool IsEligibleForEvents()
+        {
+            var eventService = new EventService();
+            int checkInsThisMonth = eventService.GetTotalCheckInDays(UserId, DateTime.Now);
+            return checkInsThisMonth < 5 || DateJoined.AddMonths(6) <= DateTime.Now;
+        }
     }
 }

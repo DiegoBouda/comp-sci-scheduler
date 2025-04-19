@@ -72,16 +72,19 @@ namespace Scheduler
             {
                 throw new InvalidOperationException("Cannot register for past events");
             }
-
-            if (!IsEligibleForEvents())
+            
+            var timeSlot = new TimeSlot(evt.StartTime, evt.EndTime);
+            if (!IsAvailable(evt.StartTime, evt.EndTime))
             {
-                throw new InvalidOperationException("You are not eligible to register for events at this time");
+                Console.WriteLine("Client is not available during the event time.");
+                return;
             }
 
             try
             {
                 var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
                 CheckIns.Add(checkIn);
+                ReserveTimeSlot(timeSlot);
                 Console.WriteLine($"Successfully registered for event: {evt.Title}");
                 Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
             }
@@ -94,14 +97,6 @@ namespace Scheduler
             
         }
 
-        public bool IsEligibleForEvents()
-        {
-            
-            int checkInsThisMonth = EventService.GetTotalCheckInDays(UserId, DateTime.Now);
-            
-            return checkInsThisMonth < 5 || 
-                   DateJoined.AddMonths(6) <= DateTime.Now;
-        }
 
         public override void UpdateUser()
         {

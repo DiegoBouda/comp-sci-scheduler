@@ -9,20 +9,19 @@ namespace Scheduler
         public string? Title { get; set; } 
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
-        public string? Location { get; set; }
-        public string? Category { get; set; }
+        public string? Location { get; set; } // to be set to Room
+        public string? Category { get; set; } // Change to Enum ?
         public string? Department { get; set; }
-        public int MaxCapacity { get; set; } = 50;
+        public int MaxCapacity { get; set; } = 50; // should be set by event creator
         public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
-        public List<IResource> Resources { get; set; }
+
 
         public Event()
         {
             Reminders = new List<Reminder>();
             CheckIns = new List<CheckIn>();
-            Resources = new List<IResource>();
         }
 
         public Event(int eventId, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
@@ -56,7 +55,6 @@ namespace Scheduler
             MaxCapacity = 50;
             Reminders = new List<Reminder>();
             CheckIns = new List<CheckIn>();
-            Resources = new List<IResource>();
         }
         
     

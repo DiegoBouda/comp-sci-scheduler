@@ -1,28 +1,30 @@
-using System;
-using System.Collections.Generic;
+namespace Scheduler{
 
-namespace Scheduler
-{
-    public class Room : IResource
+    public abstract class Room : IResourceAvailability
     {
-        public string Id { get; set; }
+        public int RoomId { get; set; }
         public string Name { get; set; }
-        
-        public Room(string id, string name)
+        public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
+
+        public Room(int roomId, string name)
         {
-            Id = id;
+            RoomId = roomId;
             Name = name;
         }
 
-        public bool IsAvailable(DateTime startTime, DateTime endTime)
+        public virtual void Reserve()
         {
-            //logic to check if the room is available during the time range
-            return true;
+            Console.WriteLine($"Room {Name} has been successfully reserved.");
         }
 
-        public void Reserve(DateTime startTime, DateTime endTime)
+        public bool IsAvailable(DateTime start, DateTime end)
         {
-            //logic to reserve the room
+            return !ReservedTimeSlots.Any(slot => slot.ConflictsWith(new TimeSlot(start, end)));
+        }
+
+        public void ReserveTimeSlot(TimeSlot slot)
+        {
+            ReservedTimeSlots.Add(slot);
         }
     }
 }
