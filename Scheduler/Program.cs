@@ -280,9 +280,14 @@ namespace Scheduler
                     Console.WriteLine("Enter Your Email: ");
                     string email = Console.ReadLine();
                     Console.WriteLine("Enter Your Department: ");
-                    string department = Console.ReadLine();
+                    string departmentInput = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");
                     string password = Console.ReadLine();
+                    if (!Enum.TryParse(departmentInput, true, out Department department))
+                    {
+                        Console.WriteLine("Invalid department. Registration failed.");
+                        return;
+                    }
 
                     var staff = new Staff(_users.Count + 1, userName, name, email, DateTime.Now, department, eventService);
                     _users.Add(staff);
@@ -297,9 +302,15 @@ namespace Scheduler
                     Console.WriteLine("Enter Your Email: ");
                     email = Console.ReadLine();
                     Console.WriteLine("Enter Your Preferred Event Category: ");
-                    string preferredCategory = Console.ReadLine();
+                    string preferredCategoryInput = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");
                     password = Console.ReadLine();
+
+                    if (!Enum.TryParse(preferredCategoryInput, true, out EventCategory preferredCategory))
+                    {
+                        Console.WriteLine("Invalid event category. Registration failed.");
+                        return;
+                    }
 
                     var client = new Client(_users.Count + 1, userName, name, email, DateTime.Now, preferredCategory, eventService);
                     _users.Add(client);

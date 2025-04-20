@@ -5,9 +5,9 @@ namespace Scheduler
 {
     public class Client : User
     {
-        public string PreferredEventCategory { get; set; } 
+        public EventCategory PreferredEventCategory { get; set; } 
 
-        public Client(int userId, string userName, string name, string email, DateTime dateJoined, string preferredEventCategory, EventService eventService)
+        public Client(int userId, string userName, string name, string email, DateTime dateJoined, EventCategory preferredEventCategory, EventService eventService)
         {
             if (userId <= 0)
                 throw new ArgumentException("User ID must be positive", nameof(userId));
@@ -21,8 +21,7 @@ namespace Scheduler
             if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
                 throw new ArgumentException("Invalid email format", nameof(email));
             
-            if (string.IsNullOrWhiteSpace(preferredEventCategory))
-                throw new ArgumentException("Preferred event category cannot be empty", nameof(preferredEventCategory));
+
 
             UserId = userId;
             UserName = userName;
@@ -37,18 +36,9 @@ namespace Scheduler
 
         public override void ViewEvents()
         {
-            List<Event> events;
+            List<Event> events = EventService.FilterEventsByCategory(PreferredEventCategory);
 
-            if (!string.IsNullOrEmpty(PreferredEventCategory))
-            {
-                events = EventService.FilterEventsByCategory(PreferredEventCategory);
-                Console.WriteLine($"\nShowing events for category: {PreferredEventCategory}");
-            }
-            else
-            {
-                events = EventService.GetAllEvents();
-                Console.WriteLine("\nShowing all events:");
-            }
+            Console.WriteLine($"\nShowing events for category: {PreferredEventCategory}");
 
             foreach (var evt in events)
             {
@@ -145,12 +135,16 @@ namespace Scheduler
                     case 4:
                         Console.Write("Enter new preferred event category: ");
                         string newCategory = Console.ReadLine();
-                        if (string.IsNullOrWhiteSpace(newCategory))
+                        if (Enum.TryParse(newCategory, true, out EventCategory parsedCategory))
                         {
-                            Console.WriteLine("Preferred event category cannot be empty!");
+                            PreferredEventCategory = parsedCategory;
+                            Console.WriteLine("Preferred category updated successfully!");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid event category!");
                             return;
                         }
-                        PreferredEventCategory = newCategory;
                         break;
                     case 5:
                         return;

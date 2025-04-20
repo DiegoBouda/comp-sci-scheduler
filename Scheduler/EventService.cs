@@ -16,11 +16,16 @@ namespace Scheduler
 
         // Methods
         public List<Event> GetAllEvents() { return Events; }
-        public void CreateEvent(string title, DateTime startTime, DateTime endTime, string location, string category, string department)
+        public void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
         {
-            if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(location) || string.IsNullOrEmpty(category))
+            if (string.IsNullOrEmpty(title))
             {
-                throw new ArgumentException("Title, location, and category are required");
+                throw new ArgumentException("Title is required");
+            }
+
+            if (location == null)
+            {
+                throw new ArgumentException("Location is required");
             }
 
             if (startTime >= endTime)
@@ -36,16 +41,22 @@ namespace Scheduler
             var evt = new Event(_nextEventId++, title, startTime, endTime, location, category, department);
             Events.Add(evt);
         }
-        public void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
+
+        public void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
         {
             if (evt == null)
             {
                 throw new ArgumentNullException(nameof(evt), "Event cannot be null");
             }
 
-            if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(location) || string.IsNullOrEmpty(category))
+            if (string.IsNullOrEmpty(title))
             {
-                throw new ArgumentException("Title, location, and category are required");
+                throw new ArgumentException("Title is required");
+            }
+
+            if (location == null)
+            {
+                throw new ArgumentException("Location is required");
             }
 
             if (startTime >= endTime)
@@ -69,7 +80,10 @@ namespace Scheduler
             }
             Events.Remove(evt);
         }
-        public List<Event> FilterEventsByCategory(string category) { return Events.Where(e => e.Category == category).ToList(); }
+        public List<Event> FilterEventsByCategory(EventCategory category)
+        {
+            return Events.Where(e => e.Category == category).ToList();
+        }
         public List<Event> RecommendEvents(int userId) { return Events.Where(e => !e.IsFull()).Take(5).ToList(); }
         public int GetTotalCheckInDays(int userId, DateTime month) { return Events.SelectMany(e => e.CheckIns).Count(c => c.UserId == userId && c.CheckInTime.Month == month.Month && c.CheckInTime.Year == month.Year); }
 

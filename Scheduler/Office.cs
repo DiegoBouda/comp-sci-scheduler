@@ -2,6 +2,9 @@ namespace Scheduler
 {
      public class Office : Room
     {
-        public Office(int roomId, string name) : base(roomId, name) { }
+        public string OccupantName { get; set; }
+        public Office(int roomId, string name, string occupantName) : base(roomId, name) {
+            OccupantName = occupantName;
+         }
     }
 }

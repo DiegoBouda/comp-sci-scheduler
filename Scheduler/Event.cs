@@ -3,16 +3,32 @@ using System.Collections.Generic;
 
 namespace Scheduler
 {
+    public enum EventCategory
+    {
+        Workshop,
+        Seminar,
+        Meeting,
+        Training,
+        Other
+    }
+    public enum Department
+    {
+        IT,
+        Admission,
+        Finance,
+        General
+    }
     public class Event
     {
+        private const int DefaultMaxCapacity = 50;
         public int EventId { get; set; } 
         public string? Title { get; set; } 
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
-        public string? Location { get; set; } // to be set to Room
-        public string? Category { get; set; } // Change to Enum ?
-        public string? Department { get; set; }
-        public int MaxCapacity { get; set; } = 50; // should be set by event creator
+        public Room Location { get; set; } 
+        public EventCategory Category { get; set; } 
+        public Department Department { get; set; }
+        public int MaxCapacity { get; set; }
         public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
@@ -22,9 +38,10 @@ namespace Scheduler
         {
             Reminders = new List<Reminder>();
             CheckIns = new List<CheckIn>();
+            MaxCapacity = DefaultMaxCapacity;
         }
 
-        public Event(int eventId, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
+        public Event(int eventId, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
         {
             if (eventId <= 0)
                 throw new ArgumentException("Event ID must be positive", nameof(eventId));
@@ -35,14 +52,6 @@ namespace Scheduler
             if (startTime >= endTime)
                 throw new ArgumentException("Start time must be before end time", nameof(startTime));
             
-            if (string.IsNullOrWhiteSpace(location))
-                throw new ArgumentException("Location cannot be empty", nameof(location));
-            
-            if (string.IsNullOrWhiteSpace(category))
-                throw new ArgumentException("Category cannot be empty", nameof(category));
-            
-            if (string.IsNullOrWhiteSpace(department))
-                throw new ArgumentException("Department cannot be empty", nameof(department));
 
             EventId = eventId;
             Title = title;

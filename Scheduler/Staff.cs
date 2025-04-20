@@ -6,11 +6,11 @@ namespace Scheduler
 {
     public class Staff : User
     {
-        public string Department { get; set; }
+        public Department Department { get; set; }
         public List<Event> ManagedEvents { get; set; }
     
 
-        public Staff(int userId, string userName, string name, string email, DateTime dateJoined, string department, EventService eventService)
+        public Staff(int userId, string userName, string name, string email, DateTime dateJoined, Department department, EventService eventService)
         {
             //Constructor Validation
             if (string.IsNullOrEmpty(userName))
@@ -21,10 +21,7 @@ namespace Scheduler
             {
                 throw new ArgumentException("Email cannot be empty", nameof(email));
             }
-            if (string.IsNullOrEmpty(department))
-            {
-                throw new ArgumentException("Email cannot be empty", nameof(department));
-            }
+
             if (dateJoined > DateTime.Now)
             {
                 throw new ArgumentException("Join date cannot be in the future", nameof(dateJoined));
@@ -77,7 +74,7 @@ namespace Scheduler
             {
                 throw new ArgumentNullException(nameof(evt), "Event cannot be null");
             }
-            var timeSlot = new TimeSlot(evt.StartTime, evt.EndTime);
+           
             if (!IsAvailable(evt.StartTime, evt.EndTime))
             {
                 Console.WriteLine("Staff is not available during the event time.");
@@ -87,9 +84,13 @@ namespace Scheduler
             {
                 var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
                 CheckIns.Add(checkIn);
-                ReserveTimeSlot(timeSlot);
+                ReserveTimeSlot(new TimeSlot(evt.StartTime, evt.EndTime));
                 Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
                 Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+                if (ManagedEvents.Any(e => e.EventId == evt.EventId))
+                {
+                    Console.WriteLine("Note: You are registered as the managing staff for this event.");
+                }
             }
             catch (Exception e)
             {
@@ -97,10 +98,6 @@ namespace Scheduler
             };
             
             
-            if (ManagedEvents.Any(e => e.EventId == evt.EventId))
-            {
-                Console.WriteLine("Note: You are registered as the managing staff for this event.");
-            }
         }
 
         public void ManageEvent(string action, int eventId)
@@ -122,48 +119,42 @@ namespace Scheduler
                         throw new ArgumentException("Title cannot be empty");
                     }
 
-                    Console.WriteLine("Enter new location (press Enter to keep current): ");
-                    string location = Console.ReadLine();
-                    if (string.IsNullOrEmpty(location))
+                    Console.Write("Enter room type (Classroom/Office): ");
+                    string roomType = Console.ReadLine();
+                    Console.Write("Enter room name: ");
+                    string roomName = Console.ReadLine();
+                    Room location = roomType.ToLower() switch
                     {
-                        location = evt.Location;
-                    }
+                        "classroom" => new Classroom(evt.Location.RoomId, roomName, 30),
+                        "office" => new Office(evt.Location.RoomId, roomName, this.Name),
+                        _ => throw new ArgumentException("Invalid room type")
+                    };
 
                     Console.WriteLine("Enter new category (press Enter to keep current): ");
-                    string category = Console.ReadLine();
-                    if (string.IsNullOrEmpty(category)) 
-                    {
-                        category = evt.Category;
-                    }
+                    string categoryInput = Console.ReadLine();
+                    EventCategory category = string.IsNullOrEmpty(categoryInput) ? evt.Category : Enum.Parse<EventCategory>(categoryInput);
                     
                     Console.WriteLine("Enter new start time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
                     DateTime startTime = evt.StartTime;
                     DateTime endTime = evt.EndTime;
-                    string startTimeInput = Console.ReadLine() ?? "";
-                    if (!string.IsNullOrEmpty(startTimeInput))
+                    string startInput = Console.ReadLine();
+                    if (!string.IsNullOrEmpty(startInput))
                     {
-                        if (!DateTime.TryParse(startTimeInput, out startTime))
-                        {
+                        if (!DateTime.TryParse(startInput, out startTime))
                             throw new ArgumentException("Invalid start time format");
-                        }
-                        
-                        // Add validation for past dates
-                        if (startTime < DateTime.Now)
-                        {
-                            throw new ArgumentException("Start time cannot be in the past");
-                        }
 
-                        Console.WriteLine("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
-                        string endTimeInput = Console.ReadLine() ?? "";
-                        if (!string.IsNullOrEmpty(endTimeInput))
+                        if (startTime < DateTime.Now)
+                            throw new ArgumentException("Start time cannot be in the past");
+
+                        Console.Write("Enter new end time (MM/dd/yyyy HH:mm) or press Enter to keep current: ");
+                        string endInput = Console.ReadLine();
+                        if (!string.IsNullOrEmpty(endInput))
                         {
-                            while (!DateTime.TryParse(endTimeInput, out endTime) || endTime <= startTime)
-                            {
-                                Console.WriteLine("End time must be after start time. Please enter a valid date/time or press Enter to keep current.");
-                                endTimeInput = Console.ReadLine() ?? "";
-                            }
+                            if (!DateTime.TryParse(endInput, out endTime) || endTime <= startTime)
+                                throw new ArgumentException("End time must be after start time");
                         }
                     }
+
 
                     EventService.UpdateEvent(evt, title, startTime, endTime, location, category, Department);
                     Console.WriteLine($"Successfully updated event: {evt.Title}");
@@ -190,26 +181,33 @@ namespace Scheduler
                 throw new ArgumentException("Event title cannot be empty");
             }
 
-            Console.WriteLine("Enter event location: ");
-            string location = Console.ReadLine();
-            if (string.IsNullOrEmpty(location))
+            Console.Write("Enter room type (Classroom/Office): ");
+            string roomType = Console.ReadLine();
+            Console.Write("Enter room name: ");
+            string roomName = Console.ReadLine();
+            Room location = roomType.ToLower() switch
             {
-                throw new ArgumentException("Event location cannot be empty");
-            }
+                "classroom" => new Classroom(0, roomName, 30),
+                "office" => new Office(0, roomName, this.Name),
+                _ => throw new ArgumentException("Invalid room type")
+            };
 
-            Console.WriteLine("Enter event category: ");
-            string category = Console.ReadLine();
-            if (string.IsNullOrEmpty(category))
+            Console.Write("Enter event category: ");
+            string categoryInput = Console.ReadLine();
+            if (string.IsNullOrEmpty(categoryInput))
             {
                 throw new ArgumentException("Event category cannot be empty");
             }
+                
+            EventCategory category = Enum.Parse<EventCategory>(categoryInput);
 
             Console.WriteLine("Enter department: ");
-            string department = Console.ReadLine();
-            if (string.IsNullOrEmpty(department))
+            string departmentInput = Console.ReadLine();
+            if (string.IsNullOrEmpty(departmentInput))
             {
                 throw new ArgumentException("Event department cannot be empty");
             }
+            Department department = Enum.Parse<Department>(departmentInput);
 
             Console.WriteLine("Enter start time (MM/dd/yyyy HH:mm): ");
             DateTime startTime;
@@ -278,7 +276,9 @@ namespace Scheduler
                         break;
                     case 4:
                         Console.Write("Enter new department: ");
-                        Department = Console.ReadLine() ?? Department;
+                        string deptInput = Console.ReadLine();
+                        if (!string.IsNullOrEmpty(deptInput))
+                            Department = Enum.Parse<Department>(deptInput);
                         break;
                     case 5:
                         return;
