@@ -5,7 +5,7 @@ namespace Scheduler{
         public int RoomId { get; set; }
         public string Name { get; set; }
         public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
-
+        public List<Event> Events { get; set; } = new();
         public Event Event { get; set; } // Navigation to current Event
         public int? EventId { get; set; }
 
