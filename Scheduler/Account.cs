@@ -8,17 +8,21 @@ namespace Scheduler
     public class Account
     {
         public int AccountId { get; set; }
-        public int UserId { get; set; }  
+        public string Username { get; set; }
         public string HashedPassword { get; private set; } 
-        public string Role { get; set; } 
+        public string Email { get; set; }
+        public int UserId { get; set; }
+        public User User { get; set; } // Navigation property to User
 
-        public Account(int accountId, int userId, string plainPassword, string role)
+        protected Account(int accountId, int userId, string plainPassword, string username, string email)
         {
             AccountId = accountId;
+            Username = username;
+            Email = email;
             UserId = userId;
-            Role = role;
-            SetPassword(plainPassword); 
+            SetPassword(plainPassword);
         }
+        public Account() {}
 
         public void SetPassword(string plainPassword)
         {
@@ -29,5 +33,6 @@ namespace Scheduler
         {
             return BCrypt.Net.BCrypt.Verify(inputPassword, HashedPassword);
         }
+
     }
 }

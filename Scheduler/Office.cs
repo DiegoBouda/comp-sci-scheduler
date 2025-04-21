@@ -6,5 +6,6 @@ namespace Scheduler
         public Office(int roomId, string name, string occupantName) : base(roomId, name) {
             OccupantName = occupantName;
          }
+        public Office() {}
     }
 }
