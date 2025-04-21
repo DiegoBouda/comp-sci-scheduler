@@ -32,16 +32,11 @@ namespace Scheduler
         public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
+        public int RoomId { get; set; } // Foreign key
 
         private static int _nextReminderId = 1;
 
         public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(1); // Default reminder: 1 mins before
-        public Event()
-        {
-            Reminders = new List<Reminder>();
-            CheckIns = new List<CheckIn>();
-            MaxCapacity = DefaultMaxCapacity;
-        }
 
         public Event(int eventId, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
         {
@@ -67,7 +62,7 @@ namespace Scheduler
             Reminders = new List<Reminder>();
             CheckIns = new List<CheckIn>();
         }
-        
+        public Event() {}
     
         public void AddReminder(string message, DateTime reminderTime) 
         {
