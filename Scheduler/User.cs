@@ -18,12 +18,11 @@ namespace Scheduler
         public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
 
         // Navigation properties
-        public Staff Staff { get; set; } // Navigation to Staff account
-        public Client Client { get; set; } // Navigation to Client account
 
         public int EventId { get; set; } // Foreign key to Event
         public int StaffId { get; set; } // Foreign key to Staff
 
+        public int AccountId { get; set; } // Foreign key to Account
         public abstract void ViewEvents(); 
         public abstract void UpdateUser();
 

@@ -6,7 +6,6 @@ namespace Scheduler
     public class Client : User
     {
         public EventCategory PreferredEventCategory { get; set; } 
-        public User User { get; set; } // Navigation property to User
         public List<Reminder> Reminders { get; set; } = new List<Reminder>(); // Collection of reminders set by client
 
         public Client(int userId, string userName, string name, string email, DateTime dateJoined, EventCategory preferredEventCategory, EventService eventService)

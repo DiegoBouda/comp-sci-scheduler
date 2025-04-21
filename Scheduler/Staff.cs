@@ -8,7 +8,6 @@ namespace Scheduler
     {
         public Department Department { get; set; }
         public List<Event> ManagedEvents { get; set; }
-        public User User { get; set; } // Navigation property to User
     
 
         public Staff(int userId, string userName, string name, string email, DateTime dateJoined, Department department, EventService eventService)

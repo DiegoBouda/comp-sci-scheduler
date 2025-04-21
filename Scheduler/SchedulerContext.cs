@@ -32,39 +32,13 @@ namespace Scheduler
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Configure one-to-one relationships
-            modelBuilder.Entity<User>()
-                .HasOne(u => u.Client)
-                .WithOne()
-                .HasForeignKey<Client>(c => c.UserId)
-                .IsRequired(false);
-
-            modelBuilder.Entity<User>()
-                .HasOne(u => u.Staff)
-                .WithOne()
-                .HasForeignKey<Staff>(s => s.UserId)
-                .IsRequired(false);
-
-            // Configure one-to-many relationships
-            modelBuilder.Entity<User>()
-                .HasMany(u => u.CheckIns)
-                .WithOne(c => c.User)
-                .HasForeignKey(c => c.UserId);
-
-            modelBuilder.Entity<User>()
-                .HasMany(u => u.Reminders)
-                .WithOne(r => r.User)
-                .HasForeignKey(r => r.UserId);
-
-            // Configure Event relationships
             modelBuilder.Entity<Event>()
-                .HasMany(e => e.CheckIns)
-                .WithOne(c => c.Event)
-                .HasForeignKey(c => c.EventId);
+                .HasOne(e => e.Location)
+                .WithOne(r => r.Event)
+                .HasForeignKey<Event>(e => e.RoomId); // Event has the FK
 
             modelBuilder.Ignore<EventService>();
             modelBuilder.Ignore<TimeSlot>();
-
         }
     }
 }
