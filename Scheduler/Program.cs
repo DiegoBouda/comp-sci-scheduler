@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-
 namespace Scheduler
 {
     public class Program
@@ -12,6 +11,8 @@ namespace Scheduler
 
         public static void Main(string[] args)
         {
+            using var context = new SchedulerContext();
+            context.Database.EnsureCreated();
             while (true)
             {
                 Console.WriteLine("Hello User!");
