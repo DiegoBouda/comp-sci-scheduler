@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Scheduler
 {
@@ -10,6 +11,10 @@ namespace Scheduler
         public int EventId { get; set; } // Event
         public string Status { get; set; }
         public Event Event { get; set; } // Reference to the associated event
+        public User User { get; set; } // Navigation property for User
+        public Staff Staff { get; set; } // Navigation to Staff who manages the event
+        public Client Client { get; set; } // Navigation to Client who attends the event
+        public List<Reminder> Reminders { get; set; } = new List<Reminder>(); // Collection of reminders for the event
 
         public CheckIn(int checkInId, int userId, Event evt)
         {
@@ -30,6 +35,8 @@ namespace Scheduler
             Status = "Checked In";
             evt.AddCheckIn(this);
         }
+        
+        public CheckIn() {}
         public bool IsCheckInValid()
         {
             return Event != null && CheckInTime >= Event.StartTime && CheckInTime <= Event.EndTime && !Event.IsFull();

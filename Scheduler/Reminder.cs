@@ -11,6 +11,9 @@ namespace Scheduler
         public Event Event {
             get;set; //linked to an event 
         }
+        public int UserId { get; set; } // User ID
+        public User User { get; set; } // Navigation property for User
+
         public Reminder(int reminderId, DateTime notifyTime, string message, Event evt)
         {
             if (notifyTime <= DateTime.Now)
@@ -32,6 +35,7 @@ namespace Scheduler
             NotifyTime = notifyTime;
             Event = evt;
         }
+        public Reminder() {}
         public void SendReminder() { 
             Console.WriteLine($"🔔 Reminder: {Message} (Event ID: {Event.Title}) at {NotifyTime}");
         } // Sends a reminder

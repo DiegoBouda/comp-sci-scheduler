@@ -38,7 +38,7 @@ namespace Scheduler
             CheckIns = new List<CheckIn>();
             EventService = eventService;
         }
-       
+        public Staff() {}
                 
 
         public override void ViewEvents()
