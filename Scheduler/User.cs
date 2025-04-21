@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace Scheduler
 {
     public abstract class User : IResourceAvailability
@@ -8,11 +11,18 @@ namespace Scheduler
         public string Email { get; set; } 
         public string Role { get; set; } //Client or Staff
         public DateTime DateJoined { get; set; } //When the user joined
-        public List<CheckIn> CheckIns { get; set; } //ckeckin list
+        public List<CheckIn> CheckIns { get; set; } = new List<CheckIn>();
+        public List<Reminder> Reminders { get; set; } = new List<Reminder>();
         private static UserService _userService = new UserService();
 
         public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
 
+        // Navigation properties
+        public Staff Staff { get; set; } // Navigation to Staff account
+        public Client Client { get; set; } // Navigation to Client account
+
+        public int EventId { get; set; } // Foreign key to Event
+        public int StaffId { get; set; } // Foreign key to Staff
 
         public abstract void ViewEvents(); 
         public abstract void UpdateUser();

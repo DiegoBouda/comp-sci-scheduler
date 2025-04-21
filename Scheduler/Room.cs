@@ -6,11 +6,16 @@ namespace Scheduler{
         public string Name { get; set; }
         public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
 
+        public Event Event { get; set; } // Navigation to current Event
+        public int? EventId { get; set; }
+
         public Room(int roomId, string name)
         {
             RoomId = roomId;
             Name = name;
         }
+
+        public Room() {}
 
         public virtual void Reserve()
         {
