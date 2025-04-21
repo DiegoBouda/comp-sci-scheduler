@@ -3,30 +3,58 @@ using System.Collections.Generic;
 
 namespace Scheduler
 {
+    public enum EventCategory
+    {
+        Workshop,
+        Seminar,
+        Meeting,
+        Training,
+        Other
+    }
+    public enum Department
+    {
+        IT,
+        Admission,
+        Finance,
+        General
+    }
     public class Event
     {
+        private const int DefaultMaxCapacity = 50;
         public int EventId { get; set; } 
         public string? Title { get; set; } 
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
-        public string? Location { get; set; }
-        public string? Category { get; set; }
-        public string? Department { get; set; }
-        public int MaxCapacity { get; set; } = 50;
-        public int CurrentRegistrations => CheckIns.Count;
+        public Room Location { get; set; } 
+        public EventCategory Category { get; set; } 
+        public Department Department { get; set; }
+        public int MaxCapacity { get; set; }
+        public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
-        public List<IResource> Resources { get; set; }
 
+        private static int _nextReminderId = 1;
+
+        public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(1); // Default reminder: 1 mins before
         public Event()
         {
             Reminders = new List<Reminder>();
             CheckIns = new List<CheckIn>();
-            Resources = new List<IResource>();
+            MaxCapacity = DefaultMaxCapacity;
         }
 
-        public Event(int eventId, string title, DateTime startTime, DateTime endTime, string location, string category, string department)
+        public Event(int eventId, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
         {
+            if (eventId <= 0)
+                throw new ArgumentException("Event ID must be positive", nameof(eventId));
+            
+            if (string.IsNullOrWhiteSpace(title))
+                throw new ArgumentException("Title cannot be empty", nameof(title));
+            
+            if (startTime >= endTime)
+                throw new ArgumentException("Start time must be before end time", nameof(startTime));
+            
+
             EventId = eventId;
             Title = title;
             StartTime = startTime;
@@ -34,19 +62,22 @@ namespace Scheduler
             Location = location;
             Category = category;
             Department = department;
+            CurrentRegistrations = 0;
+            MaxCapacity = 50;
             Reminders = new List<Reminder>();
             CheckIns = new List<CheckIn>();
-            Resources = new List<IResource>();
         }
         
     
         public void AddReminder(string message, DateTime reminderTime) 
         {
-            var reminder = new Reminder(Reminders.Count + 1, reminderTime, message, this);
+            var reminder = new Reminder(_nextReminderId++, reminderTime, message, this);
             Reminders.Add(reminder);
+            reminder.StartReminder();
         }
         public void RemoveReminder(Reminder reminder) 
         { 
+            reminder.CancelReminder();
             Reminders.Remove(reminder);
         }
         public void AddCheckIn(CheckIn checkIn) 
@@ -77,5 +108,20 @@ namespace Scheduler
                    (endTime > StartTime && endTime <= EndTime) ||
                    (startTime <= StartTime && endTime >= EndTime);
         }
+        public void SetupDefaultReminderForUser()
+        {
+            if (DefaultReminderOffset.HasValue)
+            {
+                var reminderTime = StartTime - DefaultReminderOffset.Value;
+                if (reminderTime > DateTime.Now)
+                {
+                    var reminder = new Reminder(Reminders.Count + 1, reminderTime, $"Reminder: {Title} is starting soon!", this);
+                    Reminders.Add(reminder);
+                    reminder.StartReminder();
+                }
+            }
+        }
+
     }
+
 }
