@@ -91,6 +91,7 @@ namespace Scheduler
                 {
                     Console.WriteLine("Note: You are registered as the managing staff for this event.");
                 }
+                evt.SetupDefaultReminderForUser();
             }
             catch (Exception e)
             {

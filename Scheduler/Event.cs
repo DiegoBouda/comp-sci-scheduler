@@ -33,7 +33,9 @@ namespace Scheduler
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
 
+        private static int _nextReminderId = 1;
 
+        public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(1); // Default reminder: 1 mins before
         public Event()
         {
             Reminders = new List<Reminder>();
@@ -69,11 +71,13 @@ namespace Scheduler
     
         public void AddReminder(string message, DateTime reminderTime) 
         {
-            var reminder = new Reminder(Reminders.Count + 1, reminderTime, message, this);
+            var reminder = new Reminder(_nextReminderId++, reminderTime, message, this);
             Reminders.Add(reminder);
+            reminder.StartReminder();
         }
         public void RemoveReminder(Reminder reminder) 
         { 
+            reminder.CancelReminder();
             Reminders.Remove(reminder);
         }
         public void AddCheckIn(CheckIn checkIn) 
@@ -104,5 +108,20 @@ namespace Scheduler
                    (endTime > StartTime && endTime <= EndTime) ||
                    (startTime <= StartTime && endTime >= EndTime);
         }
+        public void SetupDefaultReminderForUser()
+        {
+            if (DefaultReminderOffset.HasValue)
+            {
+                var reminderTime = StartTime - DefaultReminderOffset.Value;
+                if (reminderTime > DateTime.Now)
+                {
+                    var reminder = new Reminder(Reminders.Count + 1, reminderTime, $"Reminder: {Title} is starting soon!", this);
+                    Reminders.Add(reminder);
+                    reminder.StartReminder();
+                }
+            }
+        }
+
     }
+
 }

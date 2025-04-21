@@ -91,38 +91,38 @@ namespace Scheduler
         {
             return Events.FirstOrDefault(e => e.EventId == eventId);
         }
-        public void AddReminderToEvent(int eventId, string message, DateTime reminderTime)
-        {
-            var evt = GetEventById(eventId);
-            if (evt != null)
-            {
-                evt.AddReminder(message, reminderTime);
-            }
-            else
-            {
-                throw new ArgumentException("Event not found");
-            }
-        }
+        // public void AddReminderToEvent(int eventId, string message, DateTime reminderTime)
+        // {
+        //     var evt = GetEventById(eventId);
+        //     if (evt != null)
+        //     {
+        //         evt.AddReminder(message, reminderTime);
+        //     }
+        //     else
+        //     {
+        //         throw new ArgumentException("Event not found");
+        //     }
+        // }
 
-        public void RemoveReminderFromEvent(int eventId, int reminderId)
-        {
-            var evt = GetEventById(eventId);
-            if (evt != null)
-            {
-                var reminder = evt.Reminders.FirstOrDefault(r => r.ReminderId == reminderId);
-                if (reminder != null)
-                {
-                    evt.RemoveReminder(reminder);
-                }
-                else
-                {
-                    throw new ArgumentException("Reminder not found");
-                }
-            }
-            else
-            {
-                throw new ArgumentException("Event not found");
-            }
-        }
+        // public void RemoveReminderFromEvent(int eventId, int reminderId)
+        // {
+        //     var evt = GetEventById(eventId);
+        //     if (evt != null)
+        //     {
+        //         var reminder = evt.Reminders.FirstOrDefault(r => r.ReminderId == reminderId);
+        //         if (reminder != null)
+        //         {
+        //             evt.RemoveReminder(reminder);
+        //         }
+        //         else
+        //         {
+        //             throw new ArgumentException("Reminder not found");
+        //         }
+        //     }
+        //     else
+        //     {
+        //         throw new ArgumentException("Event not found");
+        //     }
+        // }
     }
 }

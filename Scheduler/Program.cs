@@ -268,7 +268,11 @@ namespace Scheduler
             Console.WriteLine("2. Register As Client");
             Console.WriteLine("3. Exit");
             Console.WriteLine("Enter Your Choice: ");
-            int choice = int.Parse(Console.ReadLine());
+            if (!int.TryParse(Console.ReadLine(), out int choice))
+            {
+                Console.WriteLine("Invalid input. Please enter a number.");
+                return;
+            }
 
             switch (choice)
             {
@@ -279,6 +283,11 @@ namespace Scheduler
                     string userName = Console.ReadLine();
                     Console.WriteLine("Enter Your Email: ");
                     string email = Console.ReadLine();
+                    Console.WriteLine("Select Your Department:");
+                    foreach (var dept in Enum.GetValues(typeof(Department)))
+                    {
+                        Console.WriteLine($"- {dept}");
+                    }
                     Console.WriteLine("Enter Your Department: ");
                     string departmentInput = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");
@@ -301,6 +310,11 @@ namespace Scheduler
                     userName = Console.ReadLine();
                     Console.WriteLine("Enter Your Email: ");
                     email = Console.ReadLine();
+                    Console.WriteLine("Select Your Preferred Event Category:");
+                    foreach (var cat in Enum.GetValues(typeof(EventCategory)))
+                    {
+                        Console.WriteLine($"- {cat}");
+                    }
                     Console.WriteLine("Enter Your Preferred Event Category: ");
                     string preferredCategoryInput = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");

@@ -12,6 +12,8 @@ namespace Scheduler
         private static UserService _userService = new UserService();
 
         public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
+
+
         public abstract void ViewEvents(); 
         public abstract void UpdateUser();
 

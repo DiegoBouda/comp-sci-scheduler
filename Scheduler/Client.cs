@@ -77,6 +77,9 @@ namespace Scheduler
                 ReserveTimeSlot(timeSlot);
                 Console.WriteLine($"Successfully registered for event: {evt.Title}");
                 Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
+                evt.SetupDefaultReminderForUser();
+
+
             }
             catch (Exception e)
             {
