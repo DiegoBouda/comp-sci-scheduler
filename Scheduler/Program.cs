@@ -6,8 +6,7 @@ namespace Scheduler
     {
         private static List<User> _users = new List<User>();
         private static User _currentUser;
-        private static UserService _userService = new UserService();
-        private static EventService eventService = new EventService();
+        private static EventService eventService = new EventService(new SchedulerContext());
 
         public static void Main(string[] args)
         {
