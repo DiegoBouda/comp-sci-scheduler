@@ -22,8 +22,10 @@ namespace Scheduler
         {
             if (evt.IsFull())
             {
-                throw new InvalidOperationException("Check-in failed: Event is full/");
+                Console.WriteLine($"DEBUG: Rejecting check-in - Event {evt.Title} is full");
+                throw new InvalidOperationException("Check-in failed: Event is full");
             }
+            
             DateTime now = DateTime.Now;
             if (now > evt.StartTime)
             {
