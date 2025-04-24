@@ -55,11 +55,5 @@ namespace Scheduler
             ReservedTimeSlots.Add(slot);
         }
 
-        public bool IsEligibleForEvents()
-        {
-            var eventService = new EventService();
-            int checkInsThisMonth = eventService.GetTotalCheckInDays(UserId, DateTime.Now);
-            return checkInsThisMonth < 5 || DateJoined.AddMonths(6) <= DateTime.Now;
-        }
     }
 }

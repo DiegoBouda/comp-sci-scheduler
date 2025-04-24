@@ -1,21 +1,26 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace Scheduler
 {
     public class EventService
     {
-        public List<Event> Events { get; set; } // List of all events
-        private int _nextEventId = 1; // Counter for generating unique event IDs
+        private readonly SchedulerContext _context;
 
-        public EventService()
+        public EventService(SchedulerContext context)
         {
-            Events = new List<Event>();
+            _context = context;
         }
 
+
         // Methods
-        public List<Event> GetAllEvents() { return Events; }
+        public List<Event> GetAllEvents() { 
+            return _context.Events
+                .Include(e => e.Location)
+                .Include(e => e.CheckIns)
+                .ToList(); }
         public void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
         {
             if (string.IsNullOrEmpty(title))
@@ -38,8 +43,18 @@ namespace Scheduler
                 throw new ArgumentException("Cannot create events in the past");
             }
 
-            var evt = new Event(_nextEventId++, title, startTime, endTime, location, category, department);
-            Events.Add(evt);
+            var evt = new Event
+            {
+                Title = title,
+                StartTime = startTime,
+                EndTime = endTime,
+                Location = location,
+                RoomId = location.RoomId,
+                Category = category,
+                Department = department
+            };
+            _context.Events.Add(evt);
+            _context.SaveChanges();
         }
 
         public void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
@@ -70,26 +85,52 @@ namespace Scheduler
             evt.Location = location;
             evt.Category = category;
             evt.Department = department;
+            _context.SaveChanges();
         }
         public void DeleteEvent(int eventId)
         {
-            var evt = Events.FirstOrDefault(e => e.EventId == eventId);
+            var evt = _context.Events.Find(eventId);
             if (evt == null)
-            {
                 throw new ArgumentException($"Event with ID {eventId} not found");
-            }
-            Events.Remove(evt);
+
+            _context.Events.Remove(evt);
+            _context.SaveChanges(); 
         }
         public List<Event> FilterEventsByCategory(EventCategory category)
         {
-            return Events.Where(e => e.Category == category).ToList();
+            return _context.Events
+                .Where(e => e.Category == category)
+                .Include(e => e.Location)
+                .ToList();
         }
-        public List<Event> RecommendEvents(int userId) { return Events.Where(e => !e.IsFull()).Take(5).ToList(); }
-        public int GetTotalCheckInDays(int userId, DateTime month) { return Events.SelectMany(e => e.CheckIns).Count(c => c.UserId == userId && c.CheckInTime.Month == month.Month && c.CheckInTime.Year == month.Year); }
+        
+        public List<Event> RecommendEvents(int userId)
+        {
+            return _context.Events
+                .Include(e => e.CheckIns)
+                .Where(e => !e.IsFull())
+                .Take(5)
+                .ToList();
+        }
+
+        public int GetTotalCheckInDays(int userId, DateTime month)
+        {
+            return _context.CheckIns
+                .Where(c => c.UserId == userId && 
+                            c.CheckInTime.Month == month.Month && 
+                            c.CheckInTime.Year == month.Year)
+                .Select(c => c.CheckInTime.Date)
+                .Distinct()
+                .Count();
+        }
+
 
         public Event? GetEventById(int eventId)
         {
-            return Events.FirstOrDefault(e => e.EventId == eventId);
+            return _context.Events
+                .Include(e => e.Location)
+                .Include(e => e.CheckIns)
+                .FirstOrDefault(e => e.EventId == eventId);
         }
         // public void AddReminderToEvent(int eventId, string message, DateTime reminderTime)
         // {
