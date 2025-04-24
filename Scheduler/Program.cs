@@ -268,7 +268,7 @@ namespace Scheduler
                             {
                                 try
                                 {
-                                    var account = context.Accounts.FirstOrDefault(a => a.UserId == staff.UserId);
+                                    var account = context.Accounts.FirstOrDefault(a => a.Username == staff.UserName);
                                     if (account != null)
                                     {
                                         context.Accounts.Remove(account);
