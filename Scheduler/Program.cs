@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 namespace Scheduler
 {
     public class Program
     {
-        private static List<User> _users = new List<User>();
         private static User _currentUser;
-        private static EventService eventService = new EventService(new SchedulerContext());
+        private static UserService _userService = new UserService();
+        private static EventService eventService = new EventService();
 
         public static void Main(string[] args)
         {
@@ -25,13 +26,13 @@ namespace Scheduler
                 switch (choice)
                 {
                     case 1:
-                        if (Login())
+                        if (Login(context))
                         {
-                            ShowUserMenu();
+                            ShowUserMenu(context);
                         }
                         break;
                     case 2:
-                        Register();
+                        Register(context);
                         break;
                     case 3:
                         Console.WriteLine("Exiting...");
@@ -43,7 +44,7 @@ namespace Scheduler
             }
         }
 
-        private static bool Login()
+        private static bool Login(SchedulerContext context)
         {
             Console.WriteLine("1. Login As Staff");
             Console.WriteLine("2. Login As Client");
@@ -58,11 +59,16 @@ namespace Scheduler
                     string staffUsername = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");
                     string password = Console.ReadLine();
-                    foreach (User user in _users)
+                    
+                    var staffAccount = context.Accounts
+                        .FirstOrDefault(a => a.Username == staffUsername);
+                    
+                    if (staffAccount != null && staffAccount.VerifyPassword(password))
                     {
-                        if (user is Staff && user.UserName == staffUsername)
+                        _currentUser = context.Users.OfType<Staff>()
+                            .FirstOrDefault(u => staffAccount.Username == u.UserName);
+                        if (_currentUser != null)
                         {
-                            _currentUser = user;
                             Console.WriteLine("Login Successful!");
                             return true;
                         }
@@ -75,11 +81,16 @@ namespace Scheduler
                     string clientUsername = Console.ReadLine();
                     Console.WriteLine("Enter Your Password: ");
                     password = Console.ReadLine();
-                    foreach (User user in _users)
+                    
+                    var clientAccount = context.Accounts
+                        .FirstOrDefault(a => a.Username == clientUsername);
+                    
+                    if (clientAccount != null && clientAccount.VerifyPassword(password))
                     {
-                        if (user is Client && user.UserName == clientUsername)
+                        _currentUser = context.Users.OfType<Client>()
+                            .FirstOrDefault(u => u.UserId == clientAccount.UserId);
+                        if (_currentUser != null)
                         {
-                            _currentUser = user;
                             Console.WriteLine("Login Successful!");
                             return true;
                         }
@@ -95,19 +106,100 @@ namespace Scheduler
                     return false;
             }
         }
-        private static Event GetEventByIdFromUser(EventService eventService)
+
+        private static void Register(SchedulerContext context)
         {
-            Console.WriteLine("Enter Event ID: ");
-            if (int.TryParse(Console.ReadLine(), out int eventId))
+            Console.WriteLine("1. Register As Staff");
+            Console.WriteLine("2. Register As Client");
+            Console.WriteLine("3. Exit");
+            Console.WriteLine("Enter Your Choice: ");
+            if (!int.TryParse(Console.ReadLine(), out int choice))
             {
-                var evt = eventService.GetEventById(eventId);
-                if (evt != null) return evt;
+                Console.WriteLine("Invalid input. Please enter a number.");
+                return;
             }
-            Console.WriteLine("Event not found or invalid input!");
-            return null;
+
+            switch (choice)
+            {
+                case 1:
+                    Console.WriteLine("Enter Your Name: ");
+                    string name = Console.ReadLine();
+                    Console.WriteLine("Enter Your Username: ");
+                    string userName = Console.ReadLine();
+                    Console.WriteLine("Enter Your Email: ");
+                    string email = Console.ReadLine();
+                    Console.WriteLine("Select Your Department:");
+                    foreach (var dept in Enum.GetValues(typeof(Department)))
+                    {
+                        Console.WriteLine($"- {dept}");
+                    }
+                    Console.WriteLine("Enter Your Department: ");
+                    string departmentInput = Console.ReadLine();
+                    Console.WriteLine("Enter Your Password: ");
+                    string password = Console.ReadLine();
+                    if (!Enum.TryParse(departmentInput, true, out Department department))
+                    {
+                        Console.WriteLine("Invalid department. Registration failed.");
+                        return;
+                    }
+
+                    var staffAccount = new Account(context.Accounts.Count() + 1, 0, password, userName, email);
+                    context.Accounts.Add(staffAccount);
+                    context.SaveChanges();
+
+                    var staff = new Staff(context.Users.Count() + 1, userName, name, email, DateTime.Now, department, eventService);
+                    staff.AccountId = staffAccount.AccountId;
+                    context.Users.Add(staff);
+                    context.SaveChanges();
+                    
+                    Console.WriteLine("Registration Successful! Your ID is: " + staff.UserId);
+                    break;
+
+                case 2:
+                    Console.WriteLine("Enter Your Name: ");
+                    name = Console.ReadLine();
+                    Console.WriteLine("Enter Your Username: ");
+                    userName = Console.ReadLine();
+                    Console.WriteLine("Enter Your Email: ");
+                    email = Console.ReadLine();
+                    Console.WriteLine("Select Your Preferred Event Category:");
+                    foreach (var cat in Enum.GetValues(typeof(EventCategory)))
+                    {
+                        Console.WriteLine($"- {cat}");
+                    }
+                    Console.WriteLine("Enter Your Preferred Event Category: ");
+                    string preferredCategoryInput = Console.ReadLine();
+                    Console.WriteLine("Enter Your Password: ");
+                    password = Console.ReadLine();
+
+                    if (!Enum.TryParse(preferredCategoryInput, true, out EventCategory preferredCategory))
+                    {
+                        Console.WriteLine("Invalid event category. Registration failed.");
+                        return;
+                    }
+
+                    var clientAccount = new Account(context.Accounts.Count() + 1, 0, password, userName, email);
+                    context.Accounts.Add(clientAccount);
+                    context.SaveChanges();
+
+                    var client = new Client(context.Users.Count() + 1, userName, name, email, DateTime.Now, preferredCategory, eventService);
+                    client.AccountId = clientAccount.AccountId;
+                    context.Users.Add(client);
+                    context.SaveChanges();
+                    
+                    Console.WriteLine("Registration Successful! Your ID is: " + client.UserId);
+                    break;
+
+                case 3:
+                    Console.WriteLine("Exiting...");
+                    break;
+                default:
+                    Console.WriteLine("Invalid Choice!");
+                    break;
+            }
         }
 
-        private static void ShowUserMenu()
+        private static void ShowUserMenu(SchedulerContext context)
         {
             int choice;
 
@@ -176,8 +268,13 @@ namespace Scheduler
                             {
                                 try
                                 {
-                                    staff.DeleteUser();
-                                    _users.Remove(staff);
+                                    var account = context.Accounts.FirstOrDefault(a => a.Username == staff.UserName);
+                                    if (account != null)
+                                    {
+                                        context.Accounts.Remove(account);
+                                    }
+                                    context.Users.Remove(staff);
+                                    context.SaveChanges();
                                     _currentUser = null;
                                     Console.WriteLine("Account deleted successfully. Returning to main menu...");
                                     return;
@@ -235,8 +332,13 @@ namespace Scheduler
                             {
                                 try
                                 {
-                                    client.DeleteUser();
-                                    _users.Remove(client);
+                                    var account = context.Accounts.FirstOrDefault(a => a.UserId == client.UserId);
+                                    if (account != null)
+                                    {
+                                        context.Accounts.Remove(account);
+                                    }
+                                    context.Users.Remove(client);
+                                    context.SaveChanges();
                                     _currentUser = null;
                                     Console.WriteLine("Account deleted successfully. Returning to main menu...");
                                     return;
@@ -262,82 +364,16 @@ namespace Scheduler
             }
         }
 
-        private static void Register()
+        private static Event GetEventByIdFromUser(EventService eventService)
         {
-            Console.WriteLine("1. Register As Staff");
-            Console.WriteLine("2. Register As Client");
-            Console.WriteLine("3. Exit");
-            Console.WriteLine("Enter Your Choice: ");
-            if (!int.TryParse(Console.ReadLine(), out int choice))
+            Console.WriteLine("Enter Event ID: ");
+            if (int.TryParse(Console.ReadLine(), out int eventId))
             {
-                Console.WriteLine("Invalid input. Please enter a number.");
-                return;
+                var evt = eventService.GetEventById(eventId);
+                if (evt != null) return evt;
             }
-
-            switch (choice)
-            {
-                case 1:
-                    Console.WriteLine("Enter Your Name: ");
-                    string name = Console.ReadLine();
-                    Console.WriteLine("Enter Your Username: ");
-                    string userName = Console.ReadLine();
-                    Console.WriteLine("Enter Your Email: ");
-                    string email = Console.ReadLine();
-                    Console.WriteLine("Select Your Department:");
-                    foreach (var dept in Enum.GetValues(typeof(Department)))
-                    {
-                        Console.WriteLine($"- {dept}");
-                    }
-                    Console.WriteLine("Enter Your Department: ");
-                    string departmentInput = Console.ReadLine();
-                    Console.WriteLine("Enter Your Password: ");
-                    string password = Console.ReadLine();
-                    if (!Enum.TryParse(departmentInput, true, out Department department))
-                    {
-                        Console.WriteLine("Invalid department. Registration failed.");
-                        return;
-                    }
-
-                    var staff = new Staff(_users.Count + 1, userName, name, email, DateTime.Now, department, eventService);
-                    _users.Add(staff);
-                    Console.WriteLine("Registration Successful! Your ID is: " + staff.UserId);
-                    break;
-
-                case 2:
-                    Console.WriteLine("Enter Your Name: ");
-                    name = Console.ReadLine();
-                    Console.WriteLine("Enter Your Username: ");
-                    userName = Console.ReadLine();
-                    Console.WriteLine("Enter Your Email: ");
-                    email = Console.ReadLine();
-                    Console.WriteLine("Select Your Preferred Event Category:");
-                    foreach (var cat in Enum.GetValues(typeof(EventCategory)))
-                    {
-                        Console.WriteLine($"- {cat}");
-                    }
-                    Console.WriteLine("Enter Your Preferred Event Category: ");
-                    string preferredCategoryInput = Console.ReadLine();
-                    Console.WriteLine("Enter Your Password: ");
-                    password = Console.ReadLine();
-
-                    if (!Enum.TryParse(preferredCategoryInput, true, out EventCategory preferredCategory))
-                    {
-                        Console.WriteLine("Invalid event category. Registration failed.");
-                        return;
-                    }
-
-                    var client = new Client(_users.Count + 1, userName, name, email, DateTime.Now, preferredCategory, eventService);
-                    _users.Add(client);
-                    Console.WriteLine("Registration Successful! Your ID is: " + client.UserId);
-                    break;
-
-                case 3:
-                    Console.WriteLine("Exiting...");
-                    break;
-                default:
-                    Console.WriteLine("Invalid Choice!");
-                    break;
-            }
+            Console.WriteLine("Event not found or invalid input!");
+            return null;
         }
     }
 }

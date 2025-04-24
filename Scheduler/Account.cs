@@ -14,7 +14,7 @@ namespace Scheduler
         public int UserId { get; set; }
         public User User { get; set; } // Navigation property to User
 
-        protected Account(int accountId, int userId, string plainPassword, string username, string email)
+        public Account(int accountId, int userId, string plainPassword, string username, string email)
         {
             AccountId = accountId;
             Username = username;

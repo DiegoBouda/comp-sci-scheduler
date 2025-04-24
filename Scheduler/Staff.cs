@@ -6,6 +6,7 @@ namespace Scheduler
 {
     public class Staff : User
     {
+        public int StaffId { get; set; }
         public Department Department { get; set; }
         public List<Event> ManagedEvents { get; set; }
     
@@ -284,6 +285,7 @@ namespace Scheduler
             Console.Write("Select an option: ");
 
             if (int.TryParse(Console.ReadLine(), out int choice))
+            using (var context = new SchedulerContext())
             {
                 switch (choice)
                 {
@@ -311,6 +313,8 @@ namespace Scheduler
                         Console.WriteLine("Invalid option.");
                         break;
                 }
+                context.Users.Update(this);
+                context.SaveChanges();
                 Console.WriteLine("Profile updated successfully!");
             }
         }
