@@ -51,7 +51,8 @@ namespace Scheduler
                 Location = location,
                 RoomId = location.RoomId,
                 Category = category,
-                Department = department
+                Department = department,
+                MaxCapacity=50
             };
             _context.Events.Add(evt);
             _context.SaveChanges();
