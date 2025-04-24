@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Scheduler
 {
@@ -26,6 +27,7 @@ namespace Scheduler
         public abstract void ViewEvents(); 
         public abstract void UpdateUser();
 
+        [NotMapped]
         public EventService EventService{ get; set; }
         public abstract void RegisterForEvent(Event ev);
         public List<CheckIn> GetCheckInsForMonth(DateTime month)
@@ -43,7 +45,7 @@ namespace Scheduler
         }
         public void DeleteUser()
         {
-            _userService.DeleteUser(UserId);
+            _userService.DeleteUser(this);
         }
         public bool IsAvailable(DateTime start, DateTime end)
         {
