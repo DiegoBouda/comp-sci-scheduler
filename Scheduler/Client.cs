@@ -74,7 +74,7 @@ namespace Scheduler
 
             try
             {
-                var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
+                var checkIn = new CheckIn(CheckIns.Count + 1, this, evt); //same change of staff.cs. Changing userId to this
                 CheckIns.Add(checkIn);
                 ReserveTimeSlot(timeSlot);
                 Console.WriteLine($"Successfully registered for event: {evt.Title}");
