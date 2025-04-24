@@ -4,6 +4,13 @@ namespace Scheduler
 {
     public class SchedulerContext : DbContext
     {
+        public SchedulerContext(DbContextOptions<SchedulerContext> options) : base(options)
+        {
+        }
+        public SchedulerContext(): base()
+        {
+        }
+        
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Account> Accounts { get; set; }
         public virtual DbSet<Staff> Staffs { get; set; }
@@ -23,69 +30,63 @@ namespace Scheduler
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>()
-            .HasDiscriminator<string>("Role")
-            .HasValue<Client>("Client")
-            .HasValue<Staff>("Staff");
+                .HasDiscriminator<string>("Role")
+                .HasValue<Client>("Client")
+                .HasValue<Staff>("Staff");
 
-        modelBuilder.Entity<Room>()
-            .HasDiscriminator<string>("RoomType")
-            .HasValue<Classroom>("Classroom")
-            .HasValue<Office>("Office");
+            modelBuilder.Entity<Room>()
+                .HasDiscriminator<string>("RoomType")
+                .HasValue<Classroom>("Classroom")
+                .HasValue<Office>("Office");
 
-        // Account -> User(1-to-1)
-        modelBuilder.Entity<Account>()
-            .HasOne(a => a.User)
-            .WithOne()
-            .HasForeignKey<Account>(a => a.UserId);
+            // User -> Account(1-to-1)
+            modelBuilder.Entity<User>()
+                .HasOne<Account>()
+                .WithOne(a => a.User)
+                .HasForeignKey<User>(u => u.AccountId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-        // Event -> Room (1-1)
-        modelBuilder.Entity<Event>()
-            .HasOne(e => e.Location)
-            .WithMany(r => r.Events)
-            .HasForeignKey(e => e.RoomId);
+            // Event -> Room (1-1)
+            modelBuilder.Entity<Event>()
+                .HasOne(e => e.Location)
+                .WithMany(r => r.Events)
+                .HasForeignKey(e => e.RoomId);
 
-        // CheckIn -> Event (many-1)
-        modelBuilder.Entity<CheckIn>()
-            .HasOne(ci => ci.Event)
-            .WithMany(e => e.CheckIns)
-            .HasForeignKey(ci => ci.EventId);
+            // CheckIn -> Event (many-1)
+            modelBuilder.Entity<CheckIn>()
+                .HasOne(ci => ci.Event)
+                .WithMany(e => e.CheckIns)
+                .HasForeignKey(ci => ci.EventId);
 
-        // CheckIn -> User(many-to-1)
-        modelBuilder.Entity<CheckIn>()
-            .HasOne(ci => ci.User)
-            .WithMany(u => u.CheckIns)
-            .HasForeignKey(ci => ci.UserId);
+            // CheckIn -> User(many-to-1)
+            modelBuilder.Entity<CheckIn>()
+                .HasOne(ci => ci.User)
+                .WithMany(u => u.CheckIns)
+                .HasForeignKey(ci => ci.UserId);
 
-        // Reminder -> User
-        modelBuilder.Entity<Reminder>()
-            .HasOne(r => r.User)
-            .WithMany(u => u.Reminders)
-            .HasForeignKey(r => r.UserId);
+            // Reminder -> User
+            modelBuilder.Entity<Reminder>()
+                .HasOne(r => r.User)
+                .WithMany(u => u.Reminders)
+                .HasForeignKey(r => r.UserId);
 
-        // Reminder -> Event
-        modelBuilder.Entity<Reminder>()
-            .HasOne(r => r.Event)
-            .WithMany(e => e.Reminders);
+            // Reminder -> Event
+            modelBuilder.Entity<Reminder>()
+                .HasOne(r => r.Event)
+                .WithMany(e => e.Reminders);
 
-        // Room optional current event
-        modelBuilder.Entity<Room>()
-            .HasOne(r => r.Event)
-            .WithMany()
-            .HasForeignKey(r => r.EventId)
-            .OnDelete(DeleteBehavior.SetNull);
+            // Room optional current event
+            modelBuilder.Entity<Room>()
+                .HasOne(r => r.Event)
+                .WithMany()
+                .HasForeignKey(r => r.EventId)
+                .OnDelete(DeleteBehavior.SetNull);
 
-        // User optional acc
-        modelBuilder.Entity<User>()
-            .HasOne<Account>()
-            .WithOne()
-            .HasForeignKey<User>(u => u.AccountId)
-            .OnDelete(DeleteBehavior.SetNull);
-        
-        modelBuilder.Ignore<EventService>();
-        modelBuilder.Ignore<TimeSlot>();
-        modelBuilder.Ignore<UserService>();
+            modelBuilder.Ignore<EventService>();
+            modelBuilder.Ignore<TimeSlot>();
+            modelBuilder.Ignore<UserService>();
 
-        base.OnModelCreating(modelBuilder);
+            base.OnModelCreating(modelBuilder);
         }
     }
 }

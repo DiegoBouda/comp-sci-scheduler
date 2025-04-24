@@ -9,11 +9,15 @@ namespace Scheduler
     {
         private readonly SchedulerContext _context;
 
+        public EventService()
+        {
+            _context = new SchedulerContext();
+        }
+
         public EventService(SchedulerContext context)
         {
             _context = context;
         }
-
 
         // Methods
         public List<Event> GetAllEvents() { 

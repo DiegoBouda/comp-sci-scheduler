@@ -5,6 +5,7 @@ namespace Scheduler
 {
     public class Client : User
     {
+        public int ClientId { get; set; }
         public EventCategory PreferredEventCategory { get; set; } 
         public List<Reminder> Reminders { get; set; } = new List<Reminder>(); // Collection of reminders set by client
 
