@@ -15,7 +15,9 @@ namespace Scheduler
         public Staff Staff { get; set; } // Navigation to Staff who manages the event
         public Client Client { get; set; } // Navigation to Client who attends the event
         public List<Reminder> Reminders { get; set; } = new List<Reminder>(); // Collection of reminders for the event
-
+        public int StaffUserId { get; set; } 
+        public int ClientUserId { get; set; }
+        
         public CheckIn(int checkInId, int userId, Event evt)
         {
             if (evt.IsFull())
