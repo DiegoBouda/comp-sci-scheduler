@@ -66,7 +66,7 @@ namespace Scheduler
                     if (staffAccount != null && staffAccount.VerifyPassword(password))
                     {
                         _currentUser = context.Users.OfType<Staff>()
-                            .FirstOrDefault(u => u.UserId == staffAccount.UserId);
+                            .FirstOrDefault(u => staffAccount.Username == u.UserName);
                         if (_currentUser != null)
                         {
                             Console.WriteLine("Login Successful!");

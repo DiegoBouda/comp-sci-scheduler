@@ -11,8 +11,8 @@ using Scheduler;
 namespace Scheduler.Migrations
 {
     [DbContext(typeof(SchedulerContext))]
-    [Migration("20250423201410_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20250424014416_Update")]
+    partial class Update
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
