@@ -5,6 +5,7 @@ namespace Scheduler
 {
     public class Client : User
     {
+        public int ClientId { get; set; }
         public EventCategory PreferredEventCategory { get; set; } 
         public List<Reminder> Reminders { get; set; } = new List<Reminder>(); // Collection of reminders set by client
 
@@ -104,6 +105,7 @@ namespace Scheduler
             Console.Write("Select an option: ");
 
             if (int.TryParse(Console.ReadLine(), out int choice))
+            using (var context = new SchedulerContext())
             {
                 switch (choice)
                 {
@@ -157,6 +159,9 @@ namespace Scheduler
                         Console.WriteLine("Invalid option.");
                         break;
                 }
+                // Save changes to the database or any other persistent storage
+                context.Users.Update(this);
+                context.SaveChanges();
                 Console.WriteLine("Profile updated successfully!");
             }
         }
