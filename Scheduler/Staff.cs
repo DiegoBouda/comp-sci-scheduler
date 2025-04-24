@@ -81,25 +81,49 @@ namespace Scheduler
                 Console.WriteLine("Staff is not available during the event time.");
                 return;
             }
-            try
+             try
             {
-                var checkIn = new CheckIn(CheckIns.Count + 1, UserId, evt);
-                CheckIns.Add(checkIn);
-                ReserveTimeSlot(new TimeSlot(evt.StartTime, evt.EndTime));
-                Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
-                Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
-                if (ManagedEvents.Any(e => e.EventId == evt.EventId))
+                using (var context = new SchedulerContext())
                 {
-                    Console.WriteLine("Note: You are registered as the managing staff for this event.");
+                    // First verify the User exists in the database
+                    var dbUser = context.Users.Find(this.UserId);
+                    if (dbUser == null)
+                    {
+                        Console.WriteLine("Error: User not found in database");
+                        return;
+                    }
+                    
+                    // Create a check-in record with appropriate foreign keys
+                    var checkIn = new CheckIn
+                    {
+                        CheckInTime = DateTime.Now,
+                        UserId = this.UserId,
+                        EventId = evt.EventId,
+                        Status = "Checked In",
+                        ClientUserId = this.UserId,  // For Client user
+                        StaffUserId = context.Staffs.First().UserId  // Need to reference a valid Staff ID
+                    };
+                    
+                    context.CheckIns.Add(checkIn);
+                    context.SaveChanges();
+                    
+                    // Update in-memory state
+                    CheckIns.Add(checkIn);
+                    ReserveTimeSlot(new TimeSlot(evt.StartTime, evt.EndTime));
+                    
+                    Console.WriteLine($"Successfully registered for event: {evt.Title}");
+                    Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
                 }
-                evt.SetupDefaultReminderForUser();
             }
             catch (Exception e)
             {
                 Console.WriteLine($"Registration failed: {e.Message}");
-            };
-            
-            
+                if (e.InnerException != null)
+                {
+                    Console.WriteLine($"Inner exception: {e.InnerException.Message}");
+                }
+                return;
+            }
         }
 
         public void ManageEvent(string action, int eventId)

@@ -35,9 +35,11 @@ namespace Scheduler
             return CheckIns.Where(ci => ci.CheckInTime.Month == month.Month && ci.CheckInTime.Year == month.Year).ToList();
         }
 
-        public void AddCheckIn(CheckIn checkIn)
+        public void AddCheckIn(Event evt)
         {
+            var checkIn = new CheckIn(CheckIns.Count + 1, this, evt);
             CheckIns.Add(checkIn);
+            ReserveTimeSlot(new TimeSlot(evt.StartTime, evt.EndTime));
         }
         public void RemoveCheckIn(CheckIn checkIn)
         {
