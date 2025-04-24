@@ -17,8 +17,8 @@ namespace Scheduler
         public List<Reminder> Reminders { get; set; } = new List<Reminder>(); // Collection of reminders for the event
         public int StaffUserId { get; set; } 
         public int ClientUserId { get; set; }
-        
-        public CheckIn(int checkInId, int userId, Event evt)
+
+        public CheckIn(int checkInId, User user, Event evt)
         {
             if (evt.IsFull())
             {
@@ -30,11 +30,29 @@ namespace Scheduler
                 throw new InvalidOperationException("Check-in failed: Must be within event start and end time.");
             }
             CheckInId = checkInId;
-            UserId = userId;
+            UserId = user.UserId;
             EventId = evt.EventId;
             CheckInTime = now;
             Event = evt;
             Status = "Checked In";
+            User = user;
+
+            // this is to set the IDs based on user type
+            // so if user is staff
+            if (user is Staff staff)
+            {
+                StaffUserId = staff.UserId;
+                ClientUserId = 0; // 0 for not applicable
+                Staff = staff;
+            }
+            // or if user is client
+            else if (user is Client client)
+            {
+                ClientUserId = client.UserId;
+                StaffUserId = 0; // 0 for not applicable
+                Client = client;
+            }
+            
             evt.AddCheckIn(this);
         }
         
