@@ -94,7 +94,9 @@ namespace Scheduler
 
         public bool IsFull()
         {
-            return CheckIns.Count >= MaxCapacity;
+            var result = CheckIns.Count >= MaxCapacity;
+            Console.WriteLine($"DEBUG: Event {Title} has {CheckIns.Count} check-ins, max capacity is {MaxCapacity}, IsFull = {result}");
+            return result;
         }
 
         public bool IsOverlapping(DateTime startTime, DateTime endTime)
