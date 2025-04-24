@@ -94,6 +94,7 @@ namespace Scheduler
             catch (Exception e)
             {
                 Console.WriteLine($"Registration failed: {e.Message}");
+                return;
             }
 
             Console.WriteLine($"Successfully registered for event: {evt.Title}");

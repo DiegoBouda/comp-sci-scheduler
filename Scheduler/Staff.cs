@@ -105,6 +105,7 @@ namespace Scheduler
             catch (Exception e)
             {
                 Console.WriteLine($"Registration failed: {e.Message}");
+                return;
             };
             
             
