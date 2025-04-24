@@ -82,9 +82,18 @@ namespace Scheduler
             }
             try
             {
-                var checkIn = new CheckIn(CheckIns.Count + 1, this, evt); //here i changed UserID to this
+                // to create the check-in
+                var checkIn = new CheckIn(CheckIns.Count + 1, this, evt);
                 CheckIns.Add(checkIn);
                 ReserveTimeSlot(new TimeSlot(evt.StartTime, evt.EndTime));
+                
+                //to SAVE to database
+                using (var context = new SchedulerContext())
+                {
+                    context.CheckIns.Add(checkIn);
+                    context.SaveChanges();
+                }
+                
                 Console.WriteLine($"Staff member successfully registered for event: {evt.Title}");
                 Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
                 if (ManagedEvents.Any(e => e.EventId == evt.EventId))

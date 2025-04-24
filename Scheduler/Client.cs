@@ -74,15 +74,23 @@ namespace Scheduler
 
             try
             {
-                var checkIn = new CheckIn(CheckIns.Count + 1, this, evt); //same change of staff.cs. Changing userId to this
+                // to create the check-in
+                var checkIn = new CheckIn(CheckIns.Count + 1, this, evt);
                 CheckIns.Add(checkIn);
                 ReserveTimeSlot(timeSlot);
+                
+                // to SAVE to database
+                using (var context = new SchedulerContext())
+                {
+                    context.CheckIns.Add(checkIn);
+                    context.SaveChanges();
+                }
+                
                 Console.WriteLine($"Successfully registered for event: {evt.Title}");
                 Console.WriteLine($"Registration time: {checkIn.CheckInTime}");
                 evt.SetupDefaultReminderForUser();
-
-
             }
+
             catch (Exception e)
             {
                 Console.WriteLine($"Registration failed: {e.Message}");
