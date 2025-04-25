@@ -10,5 +10,11 @@ namespace Scheduler
         {
             Console.WriteLine($"Office {Name} reserved for {OccupantName}.");
         }
+
+        public override string ToString()
+        {
+            return $"{Name} (Office, ID: {RoomId})";
+        }
+
     }
 }

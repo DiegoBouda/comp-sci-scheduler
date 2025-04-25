@@ -14,8 +14,8 @@ namespace Scheduler
 
         public User User { get; set; } // Navigation property for User
         public int UserId { get; set; } // User 
-        public Staff Staff { get; set; } // Navigation to Staff who manages the event
-        public Client Client { get; set; } // Navigation to Client who attends the event
+        public Staff? Staff { get; set; } // Navigation to Staff who manages the event
+        public Client? Client { get; set; } // Navigation to Client who attends the event
 
 
         public CheckIn(int checkInId, int userId, Event evt)

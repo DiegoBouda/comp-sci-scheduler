@@ -9,11 +9,6 @@ namespace Scheduler
     {
         private readonly SchedulerContext _context;
 
-        public EventService()
-        {
-            _context = new SchedulerContext(); //To be removed
-        }
-
         public EventService(SchedulerContext context)
         {
             _context = context;

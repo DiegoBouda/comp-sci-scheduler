@@ -21,5 +21,11 @@ namespace Scheduler{
         {
             ReservedTimeSlots.Add(slot);
         }
+
+        public override string ToString()
+        {
+            return $"{Name} (ID: {RoomId})";
+        }
+
     }
 }

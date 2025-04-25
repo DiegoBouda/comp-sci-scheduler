@@ -7,46 +7,25 @@ namespace Scheduler
     public abstract class User : IResourceAvailability
     {
         public int UserId { get; set; } 
-        public string UserName { get; set; }
-        public string Name { get; set; } 
-        public string Email { get; set; } 
-        public string Role { get; set; } //Client or Staff
-        public DateTime DateJoined { get; set; } //When the user joined
-        public List<CheckIn> CheckIns { get; set; } = new List<CheckIn>();
-        public List<Reminder> Reminders { get; set; } = new List<Reminder>();
-        private static UserService _userService = new UserService();
+        public string? UserName { get; set; }
+        public string? Name { get; set; } 
+        public string? Email { get; set; } 
+        public string? Role { get; set; } 
+        public DateTime DateJoined { get; set; }
 
-        public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
+        public List<CheckIn> CheckIns { get; set; } = new();  // Navigation: Check-ins attended
+        public List<Reminder> Reminders { get; set; } = new(); // Navigation: Reminders created
 
-        // Navigation properties
+        public int AccountId { get; set; } // FK to Account
 
-        public int EventId { get; set; } // Foreign key to Event
-        public int StaffId { get; set; } // Foreign key to Staff
+        public List<TimeSlot> ReservedTimeSlots { get; set; } = new(); // For availability
 
-        public int AccountId { get; set; } // Foreign key to Account
-        public abstract void ViewEvents(); 
-        public abstract void UpdateUser();
 
-        [NotMapped]
-        public EventService EventService{ get; set; }
-        public abstract void RegisterForEvent(Event ev);
         public List<CheckIn> GetCheckInsForMonth(DateTime month)
         {
             return CheckIns.Where(ci => ci.CheckInTime.Month == month.Month && ci.CheckInTime.Year == month.Year).ToList();
         }
 
-        public void AddCheckIn(CheckIn checkIn)
-        {
-            CheckIns.Add(checkIn);
-        }
-        public void RemoveCheckIn(CheckIn checkIn)
-        {
-            CheckIns.Remove(checkIn);
-        }
-        public void DeleteUser()
-        {
-            _userService.DeleteUser(this);
-        }
         public bool IsAvailable(DateTime start, DateTime end)
         {
             return !ReservedTimeSlots.Any(slot => slot.ConflictsWith(new TimeSlot(start, end)));
@@ -56,6 +35,8 @@ namespace Scheduler
         {
             ReservedTimeSlots.Add(slot);
         }
-
     }
+
+
 }
+

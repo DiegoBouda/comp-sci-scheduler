@@ -8,6 +8,11 @@ namespace Scheduler
         {
             Console.WriteLine($"Classroom {Name} (Capacity: {Capacity}) has been reserved.");
         }
+        public override string ToString()
+        {
+            return $"{Name} (Classroom, Capacity: {Capacity}, ID: {RoomId})";
+        }
+
     }
     
 }

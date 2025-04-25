@@ -33,11 +33,15 @@ namespace Scheduler
         public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
+
+        public int? OrganizerId { get; set; }
+        public Staff Organizer { get; set; }
+
         
 
 
 
-        public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(10); // Default reminder: 1 mins before
+        public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(10); // Default reminder: 10 mins before
 
         public Event(string title, DateTime startTime, DateTime endTime, Room room, EventCategory category, Department department)
         {
@@ -69,6 +73,15 @@ namespace Scheduler
             return (startTime >= StartTime && startTime < EndTime) ||
                    (endTime > StartTime && endTime <= EndTime) ||
                    (startTime <= StartTime && endTime >= EndTime);
+        }
+        public override string ToString()
+        {
+            return  $"Event ID: {EventId}\n" +
+                    $"Title: {Title}\n" +
+                    $"Time: {StartTime} - {EndTime}\n" +
+                    $"Location: {(Room != null ? Room.ToString() : "No Room Assigned")}\n" +
+                    $"Category: {Category}\n" +
+                    "------------------------";
         }
 
     }

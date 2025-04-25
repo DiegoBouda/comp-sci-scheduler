@@ -22,6 +22,8 @@ namespace Scheduler
         public virtual DbSet<Office> Offices { get; set; }
         public virtual DbSet<Classroom> Classrooms { get; set; }
 
+        public virtual DbSet<TimeSlot> TimeSlots { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlite("Data Source=scheduler.db");
@@ -33,6 +35,13 @@ namespace Scheduler
                 .HasDiscriminator<string>("Role")
                 .HasValue<Client>("Client")
                 .HasValue<Staff>("Staff");
+            
+            modelBuilder.Entity<Staff>()
+                .HasMany(s => s.ManagedEvents)
+                .WithOne(e => e.Organizer)
+                .HasForeignKey(e => e.OrganizerId)
+                .OnDelete(DeleteBehavior.SetNull);
+
 
             modelBuilder.Entity<Room>()
                 .HasDiscriminator<string>("RoomType")
@@ -79,8 +88,20 @@ namespace Scheduler
                 .WithMany(e => e.Reminders)
                 .HasForeignKey(r => r.EventId);
 
+            modelBuilder.Entity<TimeSlot>(entity =>
+            {
+                entity.HasOne(ts => ts.Room)
+                    .WithMany(r => r.ReservedTimeSlots)
+                    .HasForeignKey(ts => ts.RoomId)
+                    .OnDelete(DeleteBehavior.Cascade); 
+
+                entity.HasOne(ts => ts.User)
+                    .WithMany(u => u.ReservedTimeSlots)
+                    .HasForeignKey(ts => ts.UserId)
+                    .OnDelete(DeleteBehavior.Cascade); 
+            });
+
             modelBuilder.Ignore<EventService>();
-            modelBuilder.Ignore<TimeSlot>();
             modelBuilder.Ignore<UserService>();
             modelBuilder.Ignore<RoomService>();
             modelBuilder.Ignore<CheckInService>();

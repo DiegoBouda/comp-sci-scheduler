@@ -38,6 +38,22 @@ namespace Scheduler
             room.ReserveTimeSlot(timeSlot);
             _context.SaveChanges();
         }
+
+        public Room? GetRoomByName(string name)
+        {
+            return _context.Rooms
+                .Include(r => r.ReservedTimeSlots)
+                .FirstOrDefault(r => r.Name.ToLower() == name.ToLower());
+        }
+        public Room GetRequiredRoomByName(string name)
+        {
+            var room = GetRoomByName(name);
+            if (room == null)
+                throw new KeyNotFoundException($"Room with name '{name}' not found.");
+            return room;
+        }
+
+
     }
 
 }
