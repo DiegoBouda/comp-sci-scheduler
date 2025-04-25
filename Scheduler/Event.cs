@@ -25,36 +25,31 @@ namespace Scheduler
         public string? Title { get; set; } 
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
-        public Room Location { get; set; } 
+        public Room Room { get; set; } 
+        public int RoomId { get; set; } 
         public EventCategory Category { get; set; } 
         public Department Department { get; set; }
         public int MaxCapacity { get; set; }
         public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
         public List<CheckIn> CheckIns { get; set; }
-        public int RoomId { get; set; } // Foreign key
+        
 
-        private static int _nextReminderId = 1;
 
-        public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(1); // Default reminder: 1 mins before
 
-        public Event(int eventId, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
+        public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(10); // Default reminder: 1 mins before
+
+        public Event(string title, DateTime startTime, DateTime endTime, Room room, EventCategory category, Department department)
         {
-            if (eventId <= 0)
-                throw new ArgumentException("Event ID must be positive", nameof(eventId));
-            
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title cannot be empty", nameof(title));
             
             if (startTime >= endTime)
                 throw new ArgumentException("Start time must be before end time", nameof(startTime));
-            
-
-            EventId = eventId;
             Title = title;
             StartTime = startTime;
             EndTime = endTime;
-            Location = location;
+            Room = room;
             Category = category;
             Department = department;
             CurrentRegistrations = 0;
@@ -63,34 +58,6 @@ namespace Scheduler
             CheckIns = new List<CheckIn>();
         }
         public Event() {}
-    
-        public void AddReminder(string message, DateTime reminderTime) 
-        {
-            var reminder = new Reminder(_nextReminderId++, reminderTime, message, this);
-            Reminders.Add(reminder);
-            reminder.StartReminder();
-        }
-        public void RemoveReminder(Reminder reminder) 
-        { 
-            reminder.CancelReminder();
-            Reminders.Remove(reminder);
-        }
-        public void AddCheckIn(CheckIn checkIn) 
-        {
-            CheckIns.Add(checkIn);
-        }
-        public void RemoveCheckIn(CheckIn checkIn) 
-        {
-            CheckIns.Remove(checkIn);
-        }
-        public List<Reminder> GetReminders() 
-        { 
-            return Reminders;
-        }
-        public List<CheckIn> GetCheckIns() 
-        { 
-            return CheckIns;
-        }
 
         public bool IsFull()
         {
@@ -102,19 +69,6 @@ namespace Scheduler
             return (startTime >= StartTime && startTime < EndTime) ||
                    (endTime > StartTime && endTime <= EndTime) ||
                    (startTime <= StartTime && endTime >= EndTime);
-        }
-        public void SetupDefaultReminderForUser()
-        {
-            if (DefaultReminderOffset.HasValue)
-            {
-                var reminderTime = StartTime - DefaultReminderOffset.Value;
-                if (reminderTime > DateTime.Now)
-                {
-                    var reminder = new Reminder(Reminders.Count + 1, reminderTime, $"Reminder: {Title} is starting soon!", this);
-                    Reminders.Add(reminder);
-                    reminder.StartReminder();
-                }
-            }
         }
 
     }

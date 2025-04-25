@@ -258,7 +258,7 @@ namespace Scheduler
                                 Console.WriteLine($"Event ID: {managedEvent.EventId}");
                                 Console.WriteLine($"Title: {managedEvent.Title}");
                                 Console.WriteLine($"Time: {managedEvent.StartTime} - {managedEvent.EndTime}");
-                                Console.WriteLine($"Location: {managedEvent.Location}");
+                                Console.WriteLine($"Location: {managedEvent.Room}");
                                 Console.WriteLine($"Category: {managedEvent.Category}");
                                 Console.WriteLine("------------------------");
                             }

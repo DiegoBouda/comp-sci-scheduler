@@ -61,7 +61,7 @@ namespace Scheduler
                 Console.WriteLine($"Event ID: {evt.EventId} {managedStatus}");
                 Console.WriteLine($"Title: {evt.Title}");
                 Console.WriteLine($"Time: {evt.StartTime} - {evt.EndTime}");
-                Console.WriteLine($"Location: {evt.Location}");
+                Console.WriteLine($"Location: {evt.Room}");
                 Console.WriteLine($"Category: {evt.Category}");
                 Console.WriteLine($"Department: {evt.Department}");
                 Console.WriteLine($"Current Registrations: {evt.CurrentRegistrations}/{evt.MaxCapacity}");
@@ -92,6 +92,7 @@ namespace Scheduler
                 {
                     Console.WriteLine("Note: You are registered as the managing staff for this event.");
                 }
+
                 evt.SetupDefaultReminderForUser();
             }
             catch (Exception e)

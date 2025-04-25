@@ -38,6 +38,9 @@ namespace Scheduler
                 .HasDiscriminator<string>("RoomType")
                 .HasValue<Classroom>("Classroom")
                 .HasValue<Office>("Office");
+            modelBuilder.Entity<Room>()
+                .HasIndex(r => r.Name)
+                .IsUnique();
 
             // User -> Account(1-to-1)
             modelBuilder.Entity<User>()
@@ -46,9 +49,9 @@ namespace Scheduler
                 .HasForeignKey<User>(u => u.AccountId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Event -> Room (1-1)
+            // Event -> Room 
             modelBuilder.Entity<Event>()
-                .HasOne(e => e.Location)
+                .HasOne(e => e.Room)
                 .WithMany(r => r.Events)
                 .HasForeignKey(e => e.RoomId);
 
@@ -73,18 +76,15 @@ namespace Scheduler
             // Reminder -> Event
             modelBuilder.Entity<Reminder>()
                 .HasOne(r => r.Event)
-                .WithMany(e => e.Reminders);
-
-            // Room optional current event
-            modelBuilder.Entity<Room>()
-                .HasOne(r => r.Event)
-                .WithMany()
-                .HasForeignKey(r => r.EventId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .WithMany(e => e.Reminders)
+                .HasForeignKey(r => r.EventId);
 
             modelBuilder.Ignore<EventService>();
             modelBuilder.Ignore<TimeSlot>();
             modelBuilder.Ignore<UserService>();
+            modelBuilder.Ignore<RoomService>();
+            modelBuilder.Ignore<CheckInService>();
+            modelBuilder.Ignore<ReminderService>();
 
             base.OnModelCreating(modelBuilder);
         }
