@@ -67,6 +67,11 @@ namespace Scheduler
                     {
                         _currentUser = context.Users.OfType<Staff>()
                             .FirstOrDefault(u => staffAccount.Username == u.UserName);
+                        if (_currentUser is Staff staffUser)
+                        {
+                            staffUser.EventService = eventService;
+                            staffUser.ManagedEvents = new List<Event>();
+                        }
                         if (_currentUser != null)
                         {
                             Console.WriteLine("Login Successful!");
