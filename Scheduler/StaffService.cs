@@ -58,7 +58,5 @@ namespace Scheduler
                 Console.WriteLine(e);
             }
         }
-
-
     }
 }
