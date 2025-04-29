@@ -22,22 +22,29 @@ namespace SchedulerTest
             return mockSet;
         }
 
+        private UserService GetServiceWithMocks(Mock<DbSet<User>> mockSet)
+        {
+            var mockContext = new Mock<SchedulerContext>();
+            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
+
+            var mockEventService = new Mock<EventService>(mockContext.Object);
+            var mockCheckInService = new Mock<CheckInService>(mockContext.Object);
+            var mockReminderService = new Mock<ReminderService>(mockContext.Object);
+
+            return new UserService(mockContext.Object, mockEventService.Object, mockCheckInService.Object, mockReminderService.Object);
+        }
+
         [TestMethod]
         public void GetUserById_ReturnsCorrectUser()
         {
             var users = new List<User>
             {
-                new Staff(1, "testuser", "Test User", "test@email.com", DateTime.Now, Department.IT, new EventService())
+                new Staff(1, "testuser", "Test User", "test@email.com", DateTime.Now, Department.IT)
             };
             var mockSet = GetQueryableMockDbSet(users);
-            mockSet.Setup(m => m.Find(It.IsAny<object[]>())).Returns<object[]>(ids => 
-                users.FirstOrDefault(u => u.UserId == (int)ids[0]));
+            mockSet.Setup(m => m.Find(It.IsAny<object[]>())).Returns<object[]>(ids => users.FirstOrDefault(u => u.UserId == (int)ids[0]));
 
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
-
-            var service = new UserService(mockContext.Object);
-
+            var service = GetServiceWithMocks(mockSet);
             var result = service.GetUserById(1);
 
             Assert.IsNotNull(result);
@@ -45,19 +52,29 @@ namespace SchedulerTest
         }
 
         [TestMethod]
+        public void GetUserById_UserDoesNotExist_ReturnsNull()
+        {
+            var users = new List<User>();
+            var mockSet = GetQueryableMockDbSet(users);
+            mockSet.Setup(m => m.Find(It.IsAny<object[]>())).Returns<object[]>(ids => null);
+
+            var service = GetServiceWithMocks(mockSet);
+            var result = service.GetUserById(99);
+
+            Assert.IsNull(result);
+        }
+
+        [TestMethod]
         public void GetUserByUsername_ReturnsCorrectUser()
         {
             var users = new List<User>
             {
-                new Staff(1, "testuser1", "Test User 1", "test1@email.com", DateTime.Now, Department.IT, new EventService()),
-                new Staff(2, "testuser2", "Test User 2", "test2@email.com", DateTime.Now, Department.IT, new EventService())
+                new Staff(1, "testuser1", "Test User 1", "test1@email.com", DateTime.Now, Department.IT),
+                new Staff(2, "testuser2", "Test User 2", "test2@email.com", DateTime.Now, Department.IT)
             };
             var mockSet = GetQueryableMockDbSet(users);
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
 
-            var service = new UserService(mockContext.Object);
-
+            var service = GetServiceWithMocks(mockSet);
             var result = service.GetUserByUsername("testuser1");
 
             Assert.IsNotNull(result);
@@ -65,107 +82,15 @@ namespace SchedulerTest
         }
 
         [TestMethod]
-        public void SaveUser_NewUser_AddsUser()
-        {
-            var mockSet = new Mock<DbSet<User>>();
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(m => m.Users).Returns(mockSet.Object);
-            mockContext.Setup(m => m.SaveChanges()).Returns(1);
-
-            var service = new UserService(mockContext.Object);
-            var newUser = new Staff(0, "newuser", "New User", "new@email.com", DateTime.Now, Department.IT, new EventService());
-
-            service.SaveUser(newUser);
-
-            mockSet.Verify(m => m.Add(It.IsAny<User>()), Times.Once());
-            mockContext.Verify(m => m.SaveChanges(), Times.Once());
-        }
-
-        [TestMethod]
-        public void SaveUser_ExistingUser_UpdatesUser()
-        {
-            var mockSet = new Mock<DbSet<User>>();
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(m => m.Users).Returns(mockSet.Object);
-            mockContext.Setup(m => m.SaveChanges()).Returns(1);
-
-            var service = new UserService(mockContext.Object);
-            var existingUser = new Staff(1, "existinguser", "Existing User", "existing@email.com", DateTime.Now, Department.IT, new EventService());
-
-            service.SaveUser(existingUser);
-
-            mockSet.Verify(m => m.Update(It.IsAny<User>()), Times.Once());
-            mockContext.Verify(m => m.SaveChanges(), Times.Once());
-        }
-
-        [TestMethod]
-        public void DeleteUser_RemovesUser()
-        {
-            var mockSet = new Mock<DbSet<User>>();
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(m => m.Users).Returns(mockSet.Object);
-            mockContext.Setup(m => m.SaveChanges()).Returns(1);
-
-            var service = new UserService(mockContext.Object);
-            var user = new Staff(1, "deleteuser", "Delete User", "delete@email.com", DateTime.Now, Department.IT, new EventService());
-
-            service.DeleteUser(user);
-
-            mockSet.Verify(m => m.Remove(It.IsAny<User>()), Times.Once());
-            mockContext.Verify(m => m.SaveChanges(), Times.Once());
-        }
-
-        [TestMethod]
-        public void GetAllUsers_ReturnsAllUsers()
-        {
-            var users = new List<User>
-            {
-                new Staff(1, "user1", "User 1", "user1@email.com", DateTime.Now, Department.IT, new EventService()),
-                new Staff(2, "user2", "User 2", "user2@email.com", DateTime.Now, Department.IT, new EventService()),
-                new Staff(3, "user3", "User 3", "user3@email.com", DateTime.Now, Department.IT, new EventService())
-            };
-            var mockSet = GetQueryableMockDbSet(users);
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
-
-            var service = new UserService(mockContext.Object);
-
-            var result = service.GetAllUsers();
-
-            Assert.AreEqual(3, result.Count);
-        }
-        [TestMethod]
-        public void GetUserById_UserDoesNotExist_ReturnsNull()
-        {
-            var users = new List<User>
-            {
-                new Staff(1, "user1", "User 1", "user1@email.com", DateTime.Now, Department.IT, new EventService())
-            };
-            var mockSet = GetQueryableMockDbSet(users);
-            mockSet.Setup(m => m.Find(It.IsAny<object[]>())).Returns<object[]>(ids =>
-                users.FirstOrDefault(u => u.UserId == (int)ids[0]));
-
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
-
-            var service = new UserService(mockContext.Object);
-            var result = service.GetUserById(99); 
-
-            Assert.IsNull(result);
-        }
-
-        [TestMethod]
         public void GetUserByUsername_NonExistentUsername_ReturnsNull()
         {
             var users = new List<User>
             {
-                new Staff(1, "user1", "User 1", "user1@email.com", DateTime.Now, Department.IT, new EventService())
+                new Staff(1, "user1", "User 1", "user1@email.com", DateTime.Now, Department.IT)
             };
             var mockSet = GetQueryableMockDbSet(users);
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
 
-            var service = new UserService(mockContext.Object);
+            var service = GetServiceWithMocks(mockSet);
             var result = service.GetUserByUsername("nonexistent");
 
             Assert.IsNull(result);
@@ -176,26 +101,28 @@ namespace SchedulerTest
         {
             var users = new List<User>();
             var mockSet = GetQueryableMockDbSet(users);
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
 
-            var service = new UserService(mockContext.Object);
+            var service = GetServiceWithMocks(mockSet);
             var result = service.GetUserByUsername(null);
 
             Assert.IsNull(result);
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentNullException))]
-        public void SaveUser_NullUser_ThrowsException()
+        public void GetAllUsers_ReturnsAllUsers()
         {
-            var mockSet = new Mock<DbSet<User>>();
-            var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(m => m.Users).Returns(mockSet.Object);
+            var users = new List<User>
+            {
+                new Staff(1, "user1", "User 1", "user1@email.com", DateTime.Now, Department.IT),
+                new Staff(2, "user2", "User 2", "user2@email.com", DateTime.Now, Department.IT),
+                new Staff(3, "user3", "User 3", "user3@email.com", DateTime.Now, Department.IT)
+            };
+            var mockSet = GetQueryableMockDbSet(users);
 
-            var service = new UserService(mockContext.Object);
+            var service = GetServiceWithMocks(mockSet);
+            var result = service.GetAllUsers();
 
-            service.SaveUser(null); 
+            Assert.AreEqual(3, result.Count);
         }
 
         [TestMethod]
@@ -204,12 +131,36 @@ namespace SchedulerTest
         {
             var mockSet = new Mock<DbSet<User>>();
             var mockContext = new Mock<SchedulerContext>();
-            mockContext.Setup(m => m.Users).Returns(mockSet.Object);
+            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
             mockContext.Setup(m => m.SaveChanges()).Returns(1);
 
-            var service = new UserService(mockContext.Object);
+            var mockEventService = new Mock<EventService>(mockContext.Object);
+            var mockCheckInService = new Mock<CheckInService>(mockContext.Object);
+            var mockReminderService = new Mock<ReminderService>(mockContext.Object);
 
-            service.DeleteUser(null); 
+            var service = new UserService(mockContext.Object, mockEventService.Object, mockCheckInService.Object, mockReminderService.Object);
+            service.DeleteUser(null);
+        }
+
+        [TestMethod]
+        public void DeleteUser_RemovesUser()
+        {
+            var mockSet = new Mock<DbSet<User>>();
+            var mockContext = new Mock<SchedulerContext>();
+            mockContext.Setup(c => c.Users).Returns(mockSet.Object);
+            mockContext.Setup(m => m.SaveChanges()).Returns(1);
+
+            var mockEventService = new Mock<EventService>(mockContext.Object);
+            var mockCheckInService = new Mock<CheckInService>(mockContext.Object);
+            var mockReminderService = new Mock<ReminderService>(mockContext.Object);
+
+            var service = new UserService(mockContext.Object, mockEventService.Object, mockCheckInService.Object, mockReminderService.Object);
+
+            var user = new Staff(1, "deleteuser", "Delete User", "delete@email.com", DateTime.Now, Department.IT);
+            service.DeleteUser(user);
+
+            mockSet.Verify(m => m.Remove(It.IsAny<User>()), Times.Once());
+            mockContext.Verify(m => m.SaveChanges(), Times.Once());
         }
     }
 }

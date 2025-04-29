@@ -19,7 +19,7 @@ namespace SchedulerTest
             mockContext.Setup(e => e.Events).Returns(mockSet.Object);
 
             var eventService = new EventService(mockContext.Object);
-            Room office = new Office(1, "name", "name");
+            Room office = new Office();
 
             eventService.CreateEvent(
                 "title", 
@@ -37,14 +37,13 @@ namespace SchedulerTest
         {
             var mockSet = new Mock<DbSet<Event>>();
             var mockContext = new Mock<SchedulerContext>();
-            var room = new Office(1, "room", "name");
+            var room = new Office();
             var evt = new Event
             {
                 EventId = 1,
                 Title = "Old",
                 StartTime = DateTime.Now,
                 EndTime = DateTime.Now.AddHours(1),
-                Location = room,
                 RoomId = room.RoomId,
                 Category = EventCategory.Meeting,
                 Department = Department.IT
