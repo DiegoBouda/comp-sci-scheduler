@@ -32,9 +32,9 @@ namespace SchedulerTest
             Staff staff = new Staff
             {
                 UserId = 1,
-                UserName = "testuser",
-                Name = "Test User",
-                Email = "test@example.com",
+                UserName = "testVini",
+                Name = "Test Vini",
+                Email = "vini@example.com",
                 DateJoined = DateTime.Now,
                 Department = Department.IT
             };
@@ -86,9 +86,9 @@ namespace SchedulerTest
             var staff = new Staff
             {
                 UserId = 1,
-                UserName = "testuser",
-                Name = "Test User",
-                Email = "test@example.com",
+                UserName = "testVini",
+                Name = "Test Vini",
+                Email = "vini@example.com",
                 DateJoined = DateTime.Now,
                 Department = Department.IT
             };
@@ -97,7 +97,7 @@ namespace SchedulerTest
             staff.UpdateUser(null, null, null, Department.IT);
             
             // Assert
-            Assert.AreEqual("testuser", staff.UserName); // Username should remain unchanged
+            Assert.AreEqual("testVini", staff.UserName); // Username should remain unchanged
         }
 
         [TestMethod]
@@ -107,9 +107,9 @@ namespace SchedulerTest
             var staff = new Staff
             {
                 UserId = 1,
-                UserName = "testuser",
-                Name = "Test User",
-                Email = "test@example.com",
+                UserName = "testVini",
+                Name = "Test Vini",
+                Email = "vini@example.com",
                 DateJoined = DateTime.Now,
                 Department = Department.IT
             };
@@ -118,7 +118,7 @@ namespace SchedulerTest
             staff.UpdateUser(null, null, "", Department.IT);
             
             // Assert
-            Assert.AreEqual("test@example.com", staff.Email); // Email should remain unchanged
+            Assert.AreEqual("vini@example.com", staff.Email); // Email should remain unchanged
         }
         
         [TestMethod]
@@ -129,9 +129,9 @@ namespace SchedulerTest
             var staff = new Staff
             {
                 UserId = 1,
-                UserName = "testuser",
-                Name = "Test User",
-                Email = "test@example.com",
+                UserName = "testVini",
+                Name = "Test Vini",
+                Email = "vini@example.com",
                 DateJoined = DateTime.Now,
                 Department = Department.IT
             };
@@ -144,8 +144,74 @@ namespace SchedulerTest
             Assert.AreEqual(newName, staff.Name);
             Assert.AreEqual(Department.Admission, staff.Department);
             // Username and Email should remain unchanged
-            Assert.AreEqual("testuser", staff.UserName);
-            Assert.AreEqual("test@example.com", staff.Email);
+            Assert.AreEqual("testVini", staff.UserName);
+            Assert.AreEqual("vini@example.com", staff.Email);
+        }
+        
+        [TestMethod]
+        public void TestUpdateUser_WithValidUsername_UpdatesUsername()
+        {
+            // Arrange
+            var staff = new Staff
+            {
+                UserId = 1,
+                UserName = "oldvininame",
+                Name = "Test Vini",
+                Email = "vini@example.com",
+                DateJoined = DateTime.Now,
+                Department = Department.IT
+            };
+            
+            // Act
+            staff.UpdateUser(null, "newvininame", null, Department.IT);
+            
+            // Assert
+            Assert.AreEqual("newvininame", staff.UserName);
+        }
+
+        [TestMethod]
+        public void TestUpdateUser_WithValidEmail_UpdatesEmail()
+        {
+            // Arrange
+            var staff = new Staff
+            {
+                UserId = 1,
+                UserName = "testVini",
+                Name = "Test Vini",
+                Email = "oldVini@example.com",
+                DateJoined = DateTime.Now,
+                Department = Department.IT
+            };
+            
+            // Act
+            staff.UpdateUser(null, null, "vini@example.com", Department.IT);
+            
+            // Assert
+            Assert.AreEqual("vini@example.com", staff.Email);
+        }
+
+        [TestMethod]
+        public void TestUpdateUser_WithMultipleProperties_UpdatesAllProvided()
+        {
+            // Arrange
+            var staff = new Staff
+            {
+                UserId = 1,
+                UserName = "oldvini",
+                Name = "Old Name",
+                Email = "oldVini@example.com",
+                DateJoined = DateTime.Now,
+                Department = Department.IT
+            };
+            
+            // Act
+            staff.UpdateUser("New Name", "newvini", "vini@example.com", Department.Finance);
+            
+            // Assert
+            Assert.AreEqual("New Name", staff.Name);
+            Assert.AreEqual("newvini", staff.UserName);
+            Assert.AreEqual("vini@example.com", staff.Email);
+            Assert.AreEqual(Department.Finance, staff.Department);
         }
     }
 }
