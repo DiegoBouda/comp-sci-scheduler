@@ -87,7 +87,6 @@ namespace Scheduler
         }
 
         
-        
 
 
         public User GetUserById(int userId)

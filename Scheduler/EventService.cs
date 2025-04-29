@@ -42,6 +42,30 @@ namespace Scheduler
                 throw new ArgumentException("Cannot create events in the past");
             }
 
+            TimeSpan duration = endTime - startTime;
+            
+            if (duration < TimeSpan.FromMinutes(15))
+            {
+                throw new ArgumentException("Event duration must be at least 15 minutes.");
+            }
+
+            if (duration > TimeSpan.FromHours(12))
+            {
+                throw new ArgumentException("Event duration cannot exceed 12 hours.");
+            }
+
+            if (!Enum.IsDefined(typeof(EventCategory), category))
+            {
+                throw new ArgumentException($"{category} is not valid.");
+            }
+            
+            if (!Enum.IsDefined(typeof(Department), department))
+            {
+                throw new ArgumentException($"{department} is not valid.");
+            }
+
+
+
             var evt = new Event
             {
                 Title = title,

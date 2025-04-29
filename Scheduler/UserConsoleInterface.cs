@@ -205,12 +205,16 @@ namespace Scheduler
                     }
 
                     Console.Write("Enter new category: ");
-                    EventCategory category = Enum.Parse<EventCategory>(Console.ReadLine());
+                    if(!Enum.TryParse(Console.ReadLine(), out EventCategory category))
+                    {
+                        Console.WriteLine("Invalid category");
+                        return;
+                    }
 
                     Console.Write("Enter new start time (MM/dd/yyyy HH:mm): ");
-                    if (!DateTime.TryParse(Console.ReadLine(), out DateTime startTime))
+                    if (!DateTime.TryParse(Console.ReadLine(), out DateTime startTime) || startTime <= DateTime.Now)
                     {
-                        Console.WriteLine("Invalid start time format.");
+                        Console.WriteLine("Invalid start time format. Start time can be in the past");
                         return;
                     }
 
@@ -220,6 +224,17 @@ namespace Scheduler
                         Console.WriteLine("Invalid end time.");
                         return;
                     }
+
+                    TimeSpan duration = endTime - startTime;
+                    if (duration < TimeSpan.FromMinutes(15))
+                    {
+                        throw new ArgumentException("Event duration must be at least 15 minutes.");
+                    }
+                    if (duration > TimeSpan.FromHours(12))
+                    {
+                        throw new ArgumentException("Event duration cannot exceed 12 hours.");
+                    }
+
 
                     staffService.UpdateEvent(staff, eventId, title, room, category, startTime, endTime);
                     Console.WriteLine("Event updated successfully.");
@@ -244,7 +259,7 @@ namespace Scheduler
             Console.WriteLine("2. Login As Client");
             Console.WriteLine("3. Exit");
             Console.Write("Enter Your Choice: ");
-            if (!int.TryParse(Console.ReadLine(), out int choice)) return null;
+            if (!int.TryParse(Console.ReadLine(), out int choice )) return null;
 
             string role = choice switch
             {
@@ -253,6 +268,12 @@ namespace Scheduler
                 3 => "exit",
                 _ => null
             };
+
+            if (role == null)
+            {
+                Console.WriteLine("Invalid choice. Please select 1, 2, or 3.");
+                return null;
+            }
 
             if (role == "exit") return null;
 
