@@ -5,16 +5,17 @@ namespace Scheduler
     public class Reminder
     {
         public int ReminderId { get; set; } 
-        public DateTime NotifyTime { get; set; } // Time to notify for the reminder
-        public string Message { get; set; } // Reminder message
-        private System.Timers.Timer? _timer; //timer to trigger reminder
-        public Event Event {
-            get;set; //linked to an event 
-        }
-        public int UserId { get; set; } // User ID
+        public DateTime NotifyTime { get; set; }
+        public string Message { get; set; }
+        private System.Timers.Timer? _timer; 
+
+        public Event Event {get;set;}
+        public int EventId { get; set; }
+
+        public int UserId { get; set; } // User ID Foreign Key
         public User User { get; set; } // Navigation property for User
 
-        public Reminder(int reminderId, DateTime notifyTime, string message, Event evt)
+        public Reminder(DateTime notifyTime, string message, Event evt)
         {
             if (notifyTime <= DateTime.Now)
             {
@@ -28,18 +29,18 @@ namespace Scheduler
             {
                 throw new ArgumentNullException(nameof(evt), "Reminder must be linked to a valid event.");
             }
-            
-
-            ReminderId = reminderId;
             Message = message;
             NotifyTime = notifyTime;
             Event = evt;
         }
         public Reminder() {}
+
         public void SendReminder() { 
             Console.WriteLine($"🔔 Reminder: {Message} (Event ID: {Event.Title}) at {NotifyTime}");
-        } // Sends a reminder
+        } 
+
         public bool IsReminderDue() { return DateTime.Now >= NotifyTime ;} // Check if it is time to send reminder
+
         public void StartReminder()
         {
             double timeToReminder = (NotifyTime - DateTime.Now).TotalMilliseconds;
@@ -55,11 +56,13 @@ namespace Scheduler
                 SendReminder();
             }
         }
+
         private void OnTimedEvent(object? sender, ElapsedEventArgs e)
         {
             SendReminder();
             _timer.Stop();
         }
+
         public void CancelReminder()
         {
             _timer?.Stop();

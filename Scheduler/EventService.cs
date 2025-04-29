@@ -9,11 +9,6 @@ namespace Scheduler
     {
         private readonly SchedulerContext _context;
 
-        public EventService()
-        {
-            _context = new SchedulerContext();
-        }
-
         public EventService(SchedulerContext context)
         {
             _context = context;
@@ -22,7 +17,7 @@ namespace Scheduler
         // Methods
         public List<Event> GetAllEvents() { 
             return _context.Events
-                .Include(e => e.Location)
+                .Include(e => e.Room)
                 .Include(e => e.CheckIns)
                 .ToList(); }
         public void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
@@ -52,7 +47,7 @@ namespace Scheduler
                 Title = title,
                 StartTime = startTime,
                 EndTime = endTime,
-                Location = location,
+                Room = location,
                 RoomId = location.RoomId,
                 Category = category,
                 Department = department
@@ -86,7 +81,7 @@ namespace Scheduler
             evt.Title = title;
             evt.StartTime = startTime;
             evt.EndTime = endTime;
-            evt.Location = location;
+            evt.Room = location;
             evt.Category = category;
             evt.Department = department;
             _context.SaveChanges();
@@ -104,7 +99,7 @@ namespace Scheduler
         {
             return _context.Events
                 .Where(e => e.Category == category)
-                .Include(e => e.Location)
+                .Include(e => e.Room)
                 .ToList();
         }
         
@@ -132,42 +127,9 @@ namespace Scheduler
         public Event? GetEventById(int eventId)
         {
             return _context.Events
-                .Include(e => e.Location)
+                .Include(e => e.Room)
                 .Include(e => e.CheckIns)
                 .FirstOrDefault(e => e.EventId == eventId);
         }
-        // public void AddReminderToEvent(int eventId, string message, DateTime reminderTime)
-        // {
-        //     var evt = GetEventById(eventId);
-        //     if (evt != null)
-        //     {
-        //         evt.AddReminder(message, reminderTime);
-        //     }
-        //     else
-        //     {
-        //         throw new ArgumentException("Event not found");
-        //     }
-        // }
-
-        // public void RemoveReminderFromEvent(int eventId, int reminderId)
-        // {
-        //     var evt = GetEventById(eventId);
-        //     if (evt != null)
-        //     {
-        //         var reminder = evt.Reminders.FirstOrDefault(r => r.ReminderId == reminderId);
-        //         if (reminder != null)
-        //         {
-        //             evt.RemoveReminder(reminder);
-        //         }
-        //         else
-        //         {
-        //             throw new ArgumentException("Reminder not found");
-        //         }
-        //     }
-        //     else
-        //     {
-        //         throw new ArgumentException("Event not found");
-        //     }
-        // }
     }
 }
