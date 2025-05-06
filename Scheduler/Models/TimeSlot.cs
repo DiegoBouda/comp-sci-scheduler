@@ -1,5 +1,8 @@
- public class TimeSlot
+ using System;
+ namespace Scheduler{
+    public class TimeSlot
     {
+        public int TimeSlotId { get; set; } 
         public DateTime Start { get; set; }
         public DateTime End { get; set; }
 
@@ -13,4 +16,11 @@
         {
             return Start < other.End && End > other.Start;
         }
+        public int? RoomId { get; set; }    
+        public Room? Room { get; set; }
+
+        public int? UserId { get; set; }     
+        public User? User { get; set; }
     }
+ }
+ 

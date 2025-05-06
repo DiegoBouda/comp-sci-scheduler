@@ -7,21 +7,16 @@ namespace Scheduler
 {
     public class EventService
     {
-        private readonly SchedulerContext _context;
+        public EventService(){
 
-        public EventService(SchedulerContext context)
-        {
-            _context = context;
         }
 
-
-        // Methods
-        public List<Event> GetAllEvents() { 
-            return _context.Events
-                .Include(e => e.Location)
+        public static List<Event> GetAllEvents(SchedulerContext context) { 
+            return context.Events
+                .Include(e => e.Room)
                 .Include(e => e.CheckIns)
                 .ToList(); }
-        public void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
+        public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context) 
         {
             if (string.IsNullOrEmpty(title))
             {
@@ -43,21 +38,45 @@ namespace Scheduler
                 throw new ArgumentException("Cannot create events in the past");
             }
 
+            TimeSpan duration = endTime - startTime;
+            
+            if (duration < TimeSpan.FromMinutes(15))
+            {
+                throw new ArgumentException("Event duration must be at least 15 minutes.");
+            }
+
+            if (duration > TimeSpan.FromHours(12))
+            {
+                throw new ArgumentException("Event duration cannot exceed 12 hours.");
+            }
+
+            if (!Enum.IsDefined(typeof(EventCategory), category))
+            {
+                throw new ArgumentException($"{category} is not valid.");
+            }
+            
+            if (!Enum.IsDefined(typeof(Department), department))
+            {
+                throw new ArgumentException($"{department} is not valid.");
+            }
+
+
+
             var evt = new Event
             {
                 Title = title,
                 StartTime = startTime,
                 EndTime = endTime,
-                Location = location,
+                Room = location,
                 RoomId = location.RoomId,
                 Category = category,
                 Department = department
             };
-            _context.Events.Add(evt);
-            _context.SaveChanges();
+            context.Events.Add(evt);
+            context.SaveChanges();
         }
 
-        public void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department)
+        public static void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context)
         {
             if (evt == null)
             {
@@ -82,40 +101,40 @@ namespace Scheduler
             evt.Title = title;
             evt.StartTime = startTime;
             evt.EndTime = endTime;
-            evt.Location = location;
+            evt.Room = location;
             evt.Category = category;
             evt.Department = department;
-            _context.SaveChanges();
+            context.SaveChanges();
         }
-        public void DeleteEvent(int eventId)
+        public static void DeleteEvent(int eventId, SchedulerContext context)
         {
-            var evt = _context.Events.Find(eventId);
+            var evt = context.Events.Find(eventId);
             if (evt == null)
                 throw new ArgumentException($"Event with ID {eventId} not found");
 
-            _context.Events.Remove(evt);
-            _context.SaveChanges(); 
+            context.Events.Remove(evt);
+            context.SaveChanges(); 
         }
-        public List<Event> FilterEventsByCategory(EventCategory category)
+        public static List<Event> FilterEventsByCategory(EventCategory category, SchedulerContext context)
         {
-            return _context.Events
+            return context.Events
                 .Where(e => e.Category == category)
-                .Include(e => e.Location)
+                .Include(e => e.Room)
                 .ToList();
         }
         
-        public List<Event> RecommendEvents(int userId)
+        public static List<Event> RecommendEvents(int userId, SchedulerContext context)
         {
-            return _context.Events
+            return context.Events
                 .Include(e => e.CheckIns)
                 .Where(e => !e.IsFull())
                 .Take(5)
                 .ToList();
         }
 
-        public int GetTotalCheckInDays(int userId, DateTime month)
+        public static int GetTotalCheckInDays(int userId, DateTime month, SchedulerContext context)
         {
-            return _context.CheckIns
+            return context.CheckIns
                 .Where(c => c.UserId == userId && 
                             c.CheckInTime.Month == month.Month && 
                             c.CheckInTime.Year == month.Year)
@@ -125,45 +144,12 @@ namespace Scheduler
         }
 
 
-        public Event? GetEventById(int eventId)
+        public static Event? GetEventById(int eventId, SchedulerContext context)
         {
-            return _context.Events
-                .Include(e => e.Location)
+            return context.Events
+                .Include(e => e.Room)
                 .Include(e => e.CheckIns)
                 .FirstOrDefault(e => e.EventId == eventId);
         }
-        // public void AddReminderToEvent(int eventId, string message, DateTime reminderTime)
-        // {
-        //     var evt = GetEventById(eventId);
-        //     if (evt != null)
-        //     {
-        //         evt.AddReminder(message, reminderTime);
-        //     }
-        //     else
-        //     {
-        //         throw new ArgumentException("Event not found");
-        //     }
-        // }
-
-        // public void RemoveReminderFromEvent(int eventId, int reminderId)
-        // {
-        //     var evt = GetEventById(eventId);
-        //     if (evt != null)
-        //     {
-        //         var reminder = evt.Reminders.FirstOrDefault(r => r.ReminderId == reminderId);
-        //         if (reminder != null)
-        //         {
-        //             evt.RemoveReminder(reminder);
-        //         }
-        //         else
-        //         {
-        //             throw new ArgumentException("Reminder not found");
-        //         }
-        //     }
-        //     else
-        //     {
-        //         throw new ArgumentException("Event not found");
-        //     }
-        // }
     }
 }
