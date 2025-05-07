@@ -9,18 +9,19 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="Scheduler">
 
+
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-        <DockPanel>
+    <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10">
-            <Button Content="Register" Command="{Binding ShowRegisterCommand}" Margin="0,0,10,0"/>
+            <Button Content="Register" Command="{Binding RegisterCommand}" Margin="0,0,10,0"/>
         </StackPanel>
 
-        <ContentControl Content="{Binding Content}" />
+        <ContentControl Width="600" Height="420" Content="{Binding Content}" />
     </DockPanel>
 
 </Window>
