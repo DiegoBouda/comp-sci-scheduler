@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
+using Scheduler.Data;
+using Scheduler.Models;
 using Microsoft.EntityFrameworkCore;
 
 
-namespace Scheduler
+namespace Scheduler.Services
 {
     public class UserService
     {

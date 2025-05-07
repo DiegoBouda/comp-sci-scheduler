@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using BCrypt.Net;
 
-namespace Scheduler
+namespace Scheduler.Models
 {
     public class Account
     {

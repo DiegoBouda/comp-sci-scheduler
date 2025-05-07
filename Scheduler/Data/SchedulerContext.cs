@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-
-namespace Scheduler
+using Scheduler.Models;
+using Scheduler.Services;
+namespace Scheduler.Data
 {
     public class SchedulerContext : DbContext
     {

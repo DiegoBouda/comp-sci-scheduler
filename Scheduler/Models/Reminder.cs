@@ -1,6 +1,6 @@
 using System;
 using System.Timers;
-namespace Scheduler
+namespace Scheduler.Models
 {
     public class Reminder
     {

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
-namespace Scheduler
+using Scheduler.Models;
+namespace Scheduler.Interfaces
 {
     public interface IResourceAvailability
         {

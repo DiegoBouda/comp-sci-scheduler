@@ -1,5 +1,5 @@
 using System;
-namespace Scheduler
+namespace Scheduler.Models
 {
     public class Classroom : Room
     {

@@ -1,5 +1,5 @@
  using System;
- namespace Scheduler{
+ namespace Scheduler.Models{
     public class TimeSlot
     {
         public int TimeSlotId { get; set; } 

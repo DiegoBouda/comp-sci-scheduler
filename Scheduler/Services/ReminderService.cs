@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
-namespace Scheduler
+using Scheduler.Data;
+using Scheduler.Models;
+namespace Scheduler.Services
 {
     public class ReminderService
     {

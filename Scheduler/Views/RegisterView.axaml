@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Scheduler.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Scheduler.Views.RegisterView"
+             x:DataType="vm:RegisterViewModel">
+    
+    <Design.DataContext>
+        <vm:RegisterViewModel/>
+    </Design.DataContext>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20" Spacing="15">
+            <!-- Title -->
+            <TextBlock Text="User Registration" 
+                       FontSize="20" 
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"/>
+            
+            <!-- Registration Type Toggle -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="20">
+                <RadioButton Content="Register as Staff" 
+                             IsChecked="{Binding IsStaffRegistration}"/>
+                <RadioButton Content="Register as Client" 
+                             IsChecked="{Binding !IsStaffRegistration}"/>
+            </StackPanel>
+            
+            <!-- Inputs -->
+            <TextBox Watermark="Full Name" 
+                     Text="{Binding Name, Mode=TwoWay}"/>
+            
+            <TextBox Watermark="Username" 
+                     Text="{Binding Username, Mode=TwoWay}"/>
+            
+            <TextBox Watermark="Email" 
+                     Text="{Binding Email, Mode=TwoWay}"/>
+            
+            <TextBox Watermark="Password" 
+                     Text="{Binding Password, Mode=TwoWay}"
+                     PasswordChar="•"/>
+            
+            <TextBox Watermark="Confirm Password" 
+                     Text="{Binding ConfirmPassword, Mode=TwoWay}"
+                     PasswordChar="•"/>
+            
+            <!-- Department -->
+            <ComboBox ItemsSource="{Binding AllDepartments, Mode=OneWay}"
+                      SelectedItem="{Binding DepartmentInput, Mode=TwoWay}"
+                      IsVisible="{Binding IsStaffRegistration}"
+                      PlaceholderText="Select Department">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Mode=OneWay}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            
+            <!-- Category -->
+            <ComboBox ItemsSource="{Binding AllCategories, Mode=OneWay}"
+                      SelectedItem="{Binding CategoryInput, Mode=TwoWay}"
+                      IsVisible="{Binding !IsStaffRegistration}"
+                      PlaceholderText="Select Preferred Category">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Mode=OneWay}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            
+            <!-- Register Button -->
+            <Button Content="Register" 
+                    Command="{Binding RegisterCommand}"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,20,0,0"
+                    Height="40"/>
+            
+            <!-- Status  -->
+            <TextBlock Text="{Binding RegistrationResult}"
+                       Foreground="{DynamicResource SystemAccentColorBrush}"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

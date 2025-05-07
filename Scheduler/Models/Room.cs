@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-namespace Scheduler{
+using Scheduler.Interfaces;
+namespace Scheduler.Models{
 
     public abstract class Room : IResourceAvailability
     {

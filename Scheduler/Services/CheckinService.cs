@@ -1,5 +1,7 @@
 using System;
-namespace Scheduler
+using Scheduler.Models;
+using Scheduler.Data;
+namespace Scheduler.Services
 {
     public class CheckInService
     {
