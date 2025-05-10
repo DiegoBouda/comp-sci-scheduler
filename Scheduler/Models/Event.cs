@@ -28,7 +28,7 @@ namespace Scheduler.Models
         public Room Room { get; set; } 
         public int RoomId { get; set; } 
         public EventCategory Category { get; set; } 
-        public Department Department { get; set; }
+        public Department? Department { get; set; }
         public int MaxCapacity { get; set; }
         public int CurrentRegistrations { get; set; }
         public List<Reminder> Reminders { get; set; }
@@ -43,7 +43,7 @@ namespace Scheduler.Models
 
         public TimeSpan? DefaultReminderOffset { get; set; } = TimeSpan.FromMinutes(10); // Default reminder: 10 mins before
 
-        public Event(string title, DateTime startTime, DateTime endTime, Room room, EventCategory category, Department department)
+        public Event(string title, DateTime startTime, DateTime endTime, Room room, EventCategory category, Department? department)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title cannot be empty", nameof(title));

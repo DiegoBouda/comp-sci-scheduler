@@ -14,17 +14,19 @@ namespace Scheduler.Models
         public string? Role { get; set; } 
         public DateTime DateJoined { get; set; }
 
-        public List<CheckIn> CheckIns { get; set; } = new();  // Navigation: Check-ins attended
-        public List<Reminder> Reminders { get; set; } = new(); // Navigation: Reminders created
+        public string HashedPassword { get; private set; }
+        public List<CheckIn> CheckIns { get; set; } = new();
+        public List<Reminder> Reminders { get; set; } = new();
+        public List<TimeSlot> ReservedTimeSlots { get; set; } = new();
 
-        public int AccountId { get; set; } // FK to Account
-
-        public List<TimeSlot> ReservedTimeSlots { get; set; } = new(); // For availability
-
-
-        public List<CheckIn> GetCheckInsForMonth(DateTime month)
+        public void SetPassword(string plainPassword)
         {
-            return CheckIns.Where(ci => ci.CheckInTime.Month == month.Month && ci.CheckInTime.Year == month.Year).ToList();
+            HashedPassword = BCrypt.Net.BCrypt.HashPassword(plainPassword);
+        }
+
+        public bool VerifyPassword(string inputPassword)
+        {
+            return BCrypt.Net.BCrypt.Verify(inputPassword, HashedPassword);
         }
 
         public bool IsAvailable(DateTime start, DateTime end)

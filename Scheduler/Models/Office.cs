@@ -4,12 +4,12 @@ namespace Scheduler.Models
      public class Office : Room
     {
         public int OfficeId { get; set; }
-        public string OccupantName { get; set; }
+        public Department Department{ get; set; }
         
         public Office() {}
-        public override void Reserve()
+        public override string Reserve()
         {
-            Console.WriteLine($"Office {Name} reserved for {OccupantName}.");
+            return $"Office {Name} (Department: {Department}) reserved.";
         }
 
         public override string ToString()

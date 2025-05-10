@@ -77,7 +77,7 @@ namespace Scheduler.Services
             context.SaveChanges();
         }
 
-        public static void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context)
+        public static void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department? department, SchedulerContext context)
         {
             if (evt == null)
             {

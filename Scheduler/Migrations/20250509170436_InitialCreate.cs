@@ -12,33 +12,17 @@ namespace Scheduler.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Accounts",
-                columns: table => new
-                {
-                    AccountId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Username = table.Column<string>(type: "TEXT", nullable: false),
-                    HashedPassword = table.Column<string>(type: "TEXT", nullable: false),
-                    Email = table.Column<string>(type: "TEXT", nullable: false),
-                    UserId = table.Column<int>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Accounts", x => x.AccountId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Rooms",
                 columns: table => new
                 {
                     RoomId = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", nullable: false),
-                    RoomType = table.Column<string>(type: "TEXT", maxLength: 13, nullable: false),
-                    Capacity = table.Column<int>(type: "INTEGER", nullable: true),
-                    Subject = table.Column<string>(type: "TEXT", nullable: true),
+                    Capacity = table.Column<int>(type: "INTEGER", nullable: false),
+                    RoomType = table.Column<string>(type: "TEXT", nullable: false),
+                    IsLab = table.Column<bool>(type: "INTEGER", nullable: true),
                     OfficeId = table.Column<int>(type: "INTEGER", nullable: true),
-                    OccupantName = table.Column<string>(type: "TEXT", nullable: true)
+                    Department = table.Column<int>(type: "INTEGER", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -54,9 +38,9 @@ namespace Scheduler.Migrations
                     UserName = table.Column<string>(type: "TEXT", nullable: true),
                     Name = table.Column<string>(type: "TEXT", nullable: true),
                     Email = table.Column<string>(type: "TEXT", nullable: true),
-                    Role = table.Column<string>(type: "TEXT", maxLength: 8, nullable: false),
+                    Role = table.Column<string>(type: "TEXT", nullable: false),
                     DateJoined = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    AccountId = table.Column<int>(type: "INTEGER", nullable: false),
+                    HashedPassword = table.Column<string>(type: "TEXT", nullable: false),
                     ClientId = table.Column<int>(type: "INTEGER", nullable: true),
                     PreferredEventCategory = table.Column<int>(type: "INTEGER", nullable: true),
                     StaffId = table.Column<int>(type: "INTEGER", nullable: true),
@@ -65,12 +49,6 @@ namespace Scheduler.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Users", x => x.UserId);
-                    table.ForeignKey(
-                        name: "FK_Users_Accounts_AccountId",
-                        column: x => x.AccountId,
-                        principalTable: "Accounts",
-                        principalColumn: "AccountId",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -84,10 +62,10 @@ namespace Scheduler.Migrations
                     EndTime = table.Column<DateTime>(type: "TEXT", nullable: false),
                     RoomId = table.Column<int>(type: "INTEGER", nullable: false),
                     Category = table.Column<int>(type: "INTEGER", nullable: false),
-                    Department = table.Column<int>(type: "INTEGER", nullable: false),
+                    Department = table.Column<int>(type: "INTEGER", nullable: true),
                     MaxCapacity = table.Column<int>(type: "INTEGER", nullable: false),
                     CurrentRegistrations = table.Column<int>(type: "INTEGER", nullable: false),
-                    OrganizerId = table.Column<int>(type: "INTEGER", nullable: true),
+                    OrganizerId = table.Column<int>(type: "INTEGER", nullable: false),
                     DefaultReminderOffset = table.Column<TimeSpan>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
@@ -257,12 +235,6 @@ namespace Scheduler.Migrations
                 name: "IX_TimeSlots_UserId",
                 table: "TimeSlots",
                 column: "UserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Users_AccountId",
-                table: "Users",
-                column: "AccountId",
-                unique: true);
         }
 
         /// <inheritdoc />
@@ -285,9 +257,6 @@ namespace Scheduler.Migrations
 
             migrationBuilder.DropTable(
                 name: "Users");
-
-            migrationBuilder.DropTable(
-                name: "Accounts");
         }
     }
 }
