@@ -1,8 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Scheduler.Models;
 using Scheduler.Services;
+using Microsoft.EntityFrameworkCore.Design;
 namespace Scheduler.Data
 {
+    public class SchedulerContextFactory : IDesignTimeDbContextFactory<SchedulerContext>
+    {
+        public SchedulerContext CreateDbContext(string[] args)
+        {
+            var optionsBuilder = new DbContextOptionsBuilder<SchedulerContext>();
+            optionsBuilder.UseSqlite("Data Source=scheduler.db");
+
+            return new SchedulerContext(optionsBuilder.Options);
+        }
+    }
     public class SchedulerContext : DbContext
     {
         public SchedulerContext(DbContextOptions<SchedulerContext> options) : base(options)
@@ -13,7 +24,6 @@ namespace Scheduler.Data
         }
         
         public virtual DbSet<User> Users { get; set; }
-        public virtual DbSet<Account> Accounts { get; set; }
         public virtual DbSet<Staff> Staffs { get; set; }
         public virtual DbSet<Client> Clients { get; set; }
         public virtual DbSet<Event> Events { get; set; }
@@ -52,38 +62,28 @@ namespace Scheduler.Data
                 .HasIndex(r => r.Name)
                 .IsUnique();
 
-            // User -> Account(1-to-1)
-            modelBuilder.Entity<User>()
-                .HasOne<Account>()
-                .WithOne(a => a.User)
-                .HasForeignKey<User>(u => u.AccountId)
-                .OnDelete(DeleteBehavior.Cascade);
 
-            // Event -> Room 
             modelBuilder.Entity<Event>()
                 .HasOne(e => e.Room)
                 .WithMany(r => r.Events)
                 .HasForeignKey(e => e.RoomId);
 
-            // CheckIn -> Event (many-1)
             modelBuilder.Entity<CheckIn>()
                 .HasOne(ci => ci.Event)
                 .WithMany(e => e.CheckIns)
                 .HasForeignKey(ci => ci.EventId);
 
-            // CheckIn -> User(many-to-1)
             modelBuilder.Entity<CheckIn>()
                 .HasOne(ci => ci.User)
                 .WithMany(u => u.CheckIns)
                 .HasForeignKey(ci => ci.UserId);
 
-            // Reminder -> User
+  
             modelBuilder.Entity<Reminder>()
                 .HasOne(r => r.User)
                 .WithMany(u => u.Reminders)
                 .HasForeignKey(r => r.UserId);
 
-            // Reminder -> Event
             modelBuilder.Entity<Reminder>()
                 .HasOne(r => r.Event)
                 .WithMany(e => e.Reminders)

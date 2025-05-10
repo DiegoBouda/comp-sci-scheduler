@@ -52,6 +52,10 @@ namespace Scheduler.Services
                 throw new KeyNotFoundException($"Room with name '{name}' not found.");
             return room;
         }
+        public static List<Room> GetAllRooms(SchedulerContext context)
+        {
+            return context.Rooms.ToList();
+        }
 
 
     }

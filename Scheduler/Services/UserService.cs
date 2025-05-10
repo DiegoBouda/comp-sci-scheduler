@@ -145,72 +145,60 @@ namespace Scheduler.Services
 
         public static User AuthenticateUser(string username, string password, string role, SchedulerContext context)
         {
-            var account = context.Accounts.FirstOrDefault(a => a.Username == username);
-            if (account == null || !account.VerifyPassword(password)) return null;
+            var user = context.Users.FirstOrDefault(u => u.UserName == username);
+            if (user == null || !user.VerifyPassword(password)) 
+                return null;
+
 
             return role.ToLower() switch
             {
-                "staff" => context.Users
-                    .OfType<Staff>()
-                    .Include(s => s.ManagedEvents)
-                    .FirstOrDefault(u => u.UserId == account.UserId),
-                "client" => context.Users
-                    .OfType<Client>()
-                    .FirstOrDefault(u => u.UserId == account.UserId),
+                "staff" when user is Staff staff => 
+                    context.Users
+                        .OfType<Staff>()
+                        .Include(s => s.ManagedEvents)
+                        .FirstOrDefault(u => u.UserId == user.UserId),
+                "client" when user is Client client => 
+                    context.Users
+                        .OfType<Client>()
+                        .FirstOrDefault(u => u.UserId == user.UserId),
                 _ => null
             };
         }
 
 
-        public static string RegisterStaff(string name, string username, string email, string departmentInput, string password, SchedulerContext context)
+        public static string RegisterStaff(string name, string username, string email, Department? department, string password, SchedulerContext context)
         {
-            if (!Enum.TryParse(departmentInput, true, out Department department))
-                return "Invalid department. Registration failed.";
-
-            var account = new Account(context.Accounts.Count() + 1, 0, password, username, email);
-            context.Accounts.Add(account);
-            context.SaveChanges();
-
             var staff = new Staff
             {
                 Name = name,
                 UserName = username,
                 Email = email,
                 Department = department,
-                AccountId = account.AccountId
+                DateJoined = DateTime.Now,
+                Role = "Staff"
             };
 
+            staff.SetPassword(password);
+            
             context.Users.Add(staff);
-            context.SaveChanges();
-
-            account.UserId = staff.UserId;
             context.SaveChanges();
 
             return $"Registration Successful! Your ID is: {staff.UserId}";
         }
 
-        public static string RegisterClient(string name, string username, string email, string categoryInput, string password, SchedulerContext context)
+        public static string RegisterClient(string name, string username, string email, EventCategory? eventCategory, string password, SchedulerContext context)
         {
-            if (!Enum.TryParse(categoryInput, true, out EventCategory preferredCategory))
-                return "Invalid event category. Registration failed.";
-
-            var account = new Account(context.Accounts.Count() + 1, 0, password, username, email);
-            context.Accounts.Add(account);
-            context.SaveChanges();
-
             var client = new Client
             {
                 Name = name,
                 UserName = username,
                 Email = email,
-                PreferredEventCategory = preferredCategory,
-                AccountId = account.AccountId
+                PreferredEventCategory = eventCategory,
+                DateJoined = DateTime.Now,
+                Role = "Client"
             };
-
+            client.SetPassword(password);
             context.Users.Add(client);
-            context.SaveChanges();
-
-            account.UserId = client.UserId;
             context.SaveChanges();
 
             return $"Registration Successful! Your ID is: {client.UserId}";
@@ -219,12 +207,6 @@ namespace Scheduler.Services
         {
             try
             {
-                var account = context.Accounts.FirstOrDefault(a => a.UserId == user.UserId);
-                if (account != null)
-                {
-                    context.Accounts.Remove(account);
-                }
-
                 context.Users.Remove(user);
                 context.SaveChanges();
             }

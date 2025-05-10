@@ -19,9 +19,8 @@ public class RegisterViewModel : ViewModelBase
     private string _email;
     private string _password;
     private string _confirmPassword;
-    private string _departmentInput;
-    private string _categoryInput;
-
+    private Department _departmentInput;
+    private EventCategory _categoryInput;
     public RegisterViewModel(SchedulerContext context)
     {
         _context = context;
@@ -40,7 +39,6 @@ public class RegisterViewModel : ViewModelBase
                     !string.IsNullOrWhiteSpace(pass) && pass.Length >= 6 &&
                     pass == confirmPass));
     }
-
     public string Name
     {
         get => _name;
@@ -71,13 +69,12 @@ public class RegisterViewModel : ViewModelBase
         set => this.RaiseAndSetIfChanged(ref _confirmPassword, value);
     }
 
-    public string DepartmentInput
+    public Department DepartmentInput
     {
         get => _departmentInput;
         set => this.RaiseAndSetIfChanged(ref _departmentInput, value);
     }
-
-    public string CategoryInput
+    public EventCategory CategoryInput
     {
         get => _categoryInput;
         set => this.RaiseAndSetIfChanged(ref _categoryInput, value);
@@ -99,6 +96,7 @@ public class RegisterViewModel : ViewModelBase
     public IEnumerable<Department> AllDepartments => Enum.GetValues(typeof(Department)).Cast<Department>();
     public IEnumerable<EventCategory> AllCategories => Enum.GetValues(typeof(EventCategory)).Cast<EventCategory>();
 
+
     private async Task RegisterUser()
     {
         try
@@ -107,13 +105,11 @@ public class RegisterViewModel : ViewModelBase
             
             if (IsStaffRegistration)
             {
-                result = UserService.RegisterStaff(
-                    Name, Username, Email, DepartmentInput, Password, _context);
+                result = UserService.RegisterStaff(Name, Username, Email, DepartmentInput, Password, _context);
             }
             else
             {
-                result = UserService.RegisterClient(
-                    Name, Username, Email, CategoryInput, Password, _context);
+                result = UserService.RegisterClient(Name, Username, Email, CategoryInput, Password, _context);
             }
             
             RegistrationResult = result;

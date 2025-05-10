@@ -1,27 +1,20 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:Scheduler.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Scheduler.Views.MainWindow"
-        x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Scheduler">
+        Width="1000" Height="1000"
+        Title="Scheduler App">
+        <StackPanel>
+        <ContentControl Content="{Binding Content}"/>
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Orientation="Horizontal"
+                    >
+        <Button Content="Register" Command="{Binding RegisterCommand}" Margin="0,0,10,0" IsVisible="{Binding IsLoggedOut}"/>
+        <Button Content="Login" Command="{Binding LoginCommand}" Margin="0,0,10,0" IsVisible="{Binding IsLoggedOut}"/>
+        <Button Content="Logout" Command="{Binding LogoutCommand}" Margin="0,0,10,0" IsVisible="{Binding VisibleNavigation}"/>
+        <Button Content="Room" Command="{Binding ManageRoomsCommand}" Margin="0,0,10,0" IsVisible="{Binding VisibleNavigation}"/>
 
-
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel/>
-    </Design.DataContext>
-
-    <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10">
-            <Button Content="Register" Command="{Binding RegisterCommand}" Margin="0,0,10,0"/>
         </StackPanel>
-
-        <ContentControl Width="600" Height="420" Content="{Binding Content}" />
-    </DockPanel>
-
+        </StackPanel> 
 </Window>

@@ -1,17 +1,16 @@
-using System;
 namespace Scheduler.Models
 {
     public class Classroom : Room
     {
-        public int Capacity { get; set; }
-        public string Subject { get; set; } = string.Empty;
-        public override void Reserve()
+        public bool IsLab { get; set; }
+        public override string Reserve()
         {
-            Console.WriteLine($"Classroom {Name} (Capacity: {Capacity}) has been reserved.");
+            return ToString() + " reserved!";
         }
         public override string ToString()
         {
-            return $"{Name} (Classroom, Capacity: {Capacity}, ID: {RoomId})";
+            string roomType = IsLab ? "Lab: " : "Classroom: ";
+            return roomType + $"{Name} (Capacity: {Capacity}, ID: {RoomId}).";
         }
 
     }

@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Scheduler.ViewModels;
 
 namespace Scheduler.Views;
 
