@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Scheduler.Views.MainWindow"
+        Icon="/Assets/avalonia-logo.ico"
+        Width="1000" Height="1000"
+        Title="Scheduler App">
+        <StackPanel>
+        <ContentControl Content="{Binding Content}"/>
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Orientation="Horizontal"
+                    >
+        <Button Content="Register" Command="{Binding RegisterCommand}" Margin="0,0,10,0" IsVisible="{Binding IsLoggedOut}"/>
+        <Button Content="Login" Command="{Binding LoginCommand}" Margin="0,0,10,0" IsVisible="{Binding IsLoggedOut}"/>
+        <Button Content="Logout" Command="{Binding LogoutCommand}" Margin="0,0,10,0" IsVisible="{Binding VisibleNavigation}"/>
+        <Button Content="Room" Command="{Binding ManageRoomsCommand}" Margin="0,0,10,0" IsVisible="{Binding VisibleNavigation}"/>
+
+        </StackPanel>
+        </StackPanel> 
+</Window>

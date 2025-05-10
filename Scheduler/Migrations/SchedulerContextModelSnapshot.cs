@@ -3,7 +3,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Scheduler;
+using Scheduler.Data;
 
 #nullable disable
 
@@ -15,35 +15,9 @@ namespace Scheduler.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.4");
+            modelBuilder.HasAnnotation("ProductVersion", "7.0.15");
 
-            modelBuilder.Entity("Scheduler.Account", b =>
-                {
-                    b.Property<int>("AccountId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("HashedPassword")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("AccountId");
-
-                    b.ToTable("Accounts");
-                });
-
-            modelBuilder.Entity("Scheduler.CheckIn", b =>
+            modelBuilder.Entity("Scheduler.Models.CheckIn", b =>
                 {
                     b.Property<int>("CheckInId")
                         .ValueGeneratedOnAdd()
@@ -52,18 +26,14 @@ namespace Scheduler.Migrations
                     b.Property<DateTime>("CheckInTime")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("ClientUserId")
+                    b.Property<int?>("ClientUserId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("EventId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("StaffUserId")
+                    b.Property<int?>("StaffUserId")
                         .HasColumnType("INTEGER");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
 
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
@@ -81,7 +51,7 @@ namespace Scheduler.Migrations
                     b.ToTable("CheckIns");
                 });
 
-            modelBuilder.Entity("Scheduler.Event", b =>
+            modelBuilder.Entity("Scheduler.Models.Event", b =>
                 {
                     b.Property<int>("EventId")
                         .ValueGeneratedOnAdd()
@@ -96,7 +66,7 @@ namespace Scheduler.Migrations
                     b.Property<TimeSpan?>("DefaultReminderOffset")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("Department")
+                    b.Property<int?>("Department")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("EndTime")
@@ -105,10 +75,11 @@ namespace Scheduler.Migrations
                     b.Property<int>("MaxCapacity")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("RoomId")
+                    b.Property<int?>("OrganizerId")
+                        .IsRequired()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("StaffUserId")
+                    b.Property<int>("RoomId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("StartTime")
@@ -119,20 +90,17 @@ namespace Scheduler.Migrations
 
                     b.HasKey("EventId");
 
-                    b.HasIndex("RoomId");
+                    b.HasIndex("OrganizerId");
 
-                    b.HasIndex("StaffUserId");
+                    b.HasIndex("RoomId");
 
                     b.ToTable("Events");
                 });
 
-            modelBuilder.Entity("Scheduler.Reminder", b =>
+            modelBuilder.Entity("Scheduler.Models.Reminder", b =>
                 {
                     b.Property<int>("ReminderId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("CheckInId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("EventId")
@@ -150,8 +118,6 @@ namespace Scheduler.Migrations
 
                     b.HasKey("ReminderId");
 
-                    b.HasIndex("CheckInId");
-
                     b.HasIndex("EventId");
 
                     b.HasIndex("UserId");
@@ -159,13 +125,13 @@ namespace Scheduler.Migrations
                     b.ToTable("Reminders");
                 });
 
-            modelBuilder.Entity("Scheduler.Room", b =>
+            modelBuilder.Entity("Scheduler.Models.Room", b =>
                 {
                     b.Property<int>("RoomId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("EventId")
+                    b.Property<int>("Capacity")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
@@ -174,12 +140,12 @@ namespace Scheduler.Migrations
 
                     b.Property<string>("RoomType")
                         .IsRequired()
-                        .HasMaxLength(13)
                         .HasColumnType("TEXT");
 
                     b.HasKey("RoomId");
 
-                    b.HasIndex("EventId");
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Rooms");
 
@@ -188,45 +154,60 @@ namespace Scheduler.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("Scheduler.User", b =>
+            modelBuilder.Entity("Scheduler.Models.TimeSlot", b =>
                 {
-                    b.Property<int>("UserId")
+                    b.Property<int>("TimeSlotId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("AccountId")
+                    b.Property<DateTime>("End")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RoomId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Start")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("TimeSlotId");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TimeSlots");
+                });
+
+            modelBuilder.Entity("Scheduler.Models.User", b =>
+                {
+                    b.Property<int>("UserId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("DateJoined")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HashedPassword")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("EventId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Role")
                         .IsRequired()
-                        .HasMaxLength(8)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("StaffId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("UserName")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("UserId");
-
-                    b.HasIndex("AccountId")
-                        .IsUnique();
 
                     b.ToTable("Users");
 
@@ -235,23 +216,22 @@ namespace Scheduler.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("Scheduler.Classroom", b =>
+            modelBuilder.Entity("Scheduler.Models.Classroom", b =>
                 {
-                    b.HasBaseType("Scheduler.Room");
+                    b.HasBaseType("Scheduler.Models.Room");
 
-                    b.Property<int>("Capacity")
+                    b.Property<bool>("IsLab")
                         .HasColumnType("INTEGER");
 
                     b.HasDiscriminator().HasValue("Classroom");
                 });
 
-            modelBuilder.Entity("Scheduler.Office", b =>
+            modelBuilder.Entity("Scheduler.Models.Office", b =>
                 {
-                    b.HasBaseType("Scheduler.Room");
+                    b.HasBaseType("Scheduler.Models.Room");
 
-                    b.Property<string>("OccupantName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("Department")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("OfficeId")
                         .HasColumnType("INTEGER");
@@ -259,50 +239,49 @@ namespace Scheduler.Migrations
                     b.HasDiscriminator().HasValue("Office");
                 });
 
-            modelBuilder.Entity("Scheduler.Client", b =>
+            modelBuilder.Entity("Scheduler.Models.Client", b =>
                 {
-                    b.HasBaseType("Scheduler.User");
+                    b.HasBaseType("Scheduler.Models.User");
 
                     b.Property<int>("ClientId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("PreferredEventCategory")
+                    b.Property<int?>("PreferredEventCategory")
                         .HasColumnType("INTEGER");
 
                     b.HasDiscriminator().HasValue("Client");
                 });
 
-            modelBuilder.Entity("Scheduler.Staff", b =>
+            modelBuilder.Entity("Scheduler.Models.Staff", b =>
                 {
-                    b.HasBaseType("Scheduler.User");
+                    b.HasBaseType("Scheduler.Models.User");
 
-                    b.Property<int>("Department")
+                    b.Property<int?>("Department")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StaffId")
                         .HasColumnType("INTEGER");
 
                     b.HasDiscriminator().HasValue("Staff");
                 });
 
-            modelBuilder.Entity("Scheduler.CheckIn", b =>
+            modelBuilder.Entity("Scheduler.Models.CheckIn", b =>
                 {
-                    b.HasOne("Scheduler.Client", "Client")
+                    b.HasOne("Scheduler.Models.Client", "Client")
                         .WithMany()
-                        .HasForeignKey("ClientUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ClientUserId");
 
-                    b.HasOne("Scheduler.Event", "Event")
+                    b.HasOne("Scheduler.Models.Event", "Event")
                         .WithMany("CheckIns")
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Scheduler.Staff", "Staff")
+                    b.HasOne("Scheduler.Models.Staff", "Staff")
                         .WithMany()
-                        .HasForeignKey("StaffUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("StaffUserId");
 
-                    b.HasOne("Scheduler.User", "User")
+                    b.HasOne("Scheduler.Models.User", "User")
                         .WithMany("CheckIns")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -317,34 +296,34 @@ namespace Scheduler.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Scheduler.Event", b =>
+            modelBuilder.Entity("Scheduler.Models.Event", b =>
                 {
-                    b.HasOne("Scheduler.Room", "Location")
+                    b.HasOne("Scheduler.Models.Staff", "Organizer")
+                        .WithMany("ManagedEvents")
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.HasOne("Scheduler.Models.Room", "Room")
                         .WithMany("Events")
                         .HasForeignKey("RoomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Scheduler.Staff", null)
-                        .WithMany("ManagedEvents")
-                        .HasForeignKey("StaffUserId");
+                    b.Navigation("Organizer");
 
-                    b.Navigation("Location");
+                    b.Navigation("Room");
                 });
 
-            modelBuilder.Entity("Scheduler.Reminder", b =>
+            modelBuilder.Entity("Scheduler.Models.Reminder", b =>
                 {
-                    b.HasOne("Scheduler.CheckIn", null)
-                        .WithMany("Reminders")
-                        .HasForeignKey("CheckInId");
-
-                    b.HasOne("Scheduler.Event", "Event")
+                    b.HasOne("Scheduler.Models.Event", "Event")
                         .WithMany("Reminders")
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Scheduler.User", "User")
+                    b.HasOne("Scheduler.Models.User", "User")
                         .WithMany("Reminders")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -355,56 +334,47 @@ namespace Scheduler.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Scheduler.Room", b =>
+            modelBuilder.Entity("Scheduler.Models.TimeSlot", b =>
                 {
-                    b.HasOne("Scheduler.Event", "Event")
-                        .WithMany()
-                        .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                    b.HasOne("Scheduler.Models.Room", "Room")
+                        .WithMany("ReservedTimeSlots")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
-                    b.Navigation("Event");
+                    b.HasOne("Scheduler.Models.User", "User")
+                        .WithMany("ReservedTimeSlots")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Room");
+
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Scheduler.User", b =>
-                {
-                    b.HasOne("Scheduler.Account", null)
-                        .WithOne("User")
-                        .HasForeignKey("Scheduler.User", "AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Scheduler.Account", b =>
-                {
-                    b.Navigation("User")
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Scheduler.CheckIn", b =>
-                {
-                    b.Navigation("Reminders");
-                });
-
-            modelBuilder.Entity("Scheduler.Event", b =>
+            modelBuilder.Entity("Scheduler.Models.Event", b =>
                 {
                     b.Navigation("CheckIns");
 
                     b.Navigation("Reminders");
                 });
 
-            modelBuilder.Entity("Scheduler.Room", b =>
+            modelBuilder.Entity("Scheduler.Models.Room", b =>
                 {
                     b.Navigation("Events");
+
+                    b.Navigation("ReservedTimeSlots");
                 });
 
-            modelBuilder.Entity("Scheduler.User", b =>
+            modelBuilder.Entity("Scheduler.Models.User", b =>
                 {
                     b.Navigation("CheckIns");
 
                     b.Navigation("Reminders");
+
+                    b.Navigation("ReservedTimeSlots");
                 });
 
-            modelBuilder.Entity("Scheduler.Staff", b =>
+            modelBuilder.Entity("Scheduler.Models.Staff", b =>
                 {
                     b.Navigation("ManagedEvents");
                 });
