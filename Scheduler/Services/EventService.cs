@@ -12,6 +12,8 @@ namespace Scheduler.Services
 
         }
 
+
+        // Methods
         public static List<Event> GetAllEvents(SchedulerContext context) { 
             return context.Events
                 .Include(e => e.Room)
@@ -147,6 +149,7 @@ namespace Scheduler.Services
 
         public static Event? GetEventById(int eventId, SchedulerContext context)
         {
+
             return context.Events
                 .Include(e => e.Room)
                 .Include(e => e.CheckIns)

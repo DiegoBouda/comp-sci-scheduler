@@ -8,7 +8,6 @@ namespace Scheduler.Models
         public int CheckInId { get; set; }
         public DateTime CheckInTime { get; set; }
 
-
         public Event Event { get; set; } 
         public int EventId { get; set; } 
 
@@ -16,6 +15,7 @@ namespace Scheduler.Models
         public int UserId { get; set; } 
         public Staff? Staff { get; set; } 
         public Client? Client { get; set; } 
+
 
 
         public CheckIn(int checkInId, int userId, Event evt)

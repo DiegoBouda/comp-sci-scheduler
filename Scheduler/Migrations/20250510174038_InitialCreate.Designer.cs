@@ -11,7 +11,7 @@ using Scheduler.Data;
 namespace Scheduler.Migrations
 {
     [DbContext(typeof(SchedulerContext))]
-    [Migration("20250509170436_InitialCreate")]
+    [Migration("20250510174038_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
