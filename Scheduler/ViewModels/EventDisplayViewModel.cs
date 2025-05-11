@@ -22,12 +22,13 @@ namespace Scheduler.ViewModels
         private DateTime _endTime;
         private Room _room;
         private EventCategory _category;
-        private Department _department;
+        private Department? _department;
         private int _maxCapacity;
         private int _currentRegistrations;
         private ObservableCollection<Reminder> _reminders;
         private ObservableCollection<CheckIn> _checkIns;
         private Staff _organizer;
+        private string _saveResult;
 
         public EventDisplayViewModel(Event e, EventService eventService, SchedulerContext context)
         {
@@ -95,7 +96,7 @@ namespace Scheduler.ViewModels
             set => this.RaiseAndSetIfChanged(ref _category, value);
         }
 
-        public Department Department
+        public Department? Department
         {
             get => _department;
             set => this.RaiseAndSetIfChanged(ref _department, value);
@@ -136,6 +137,12 @@ namespace Scheduler.ViewModels
         public ReactiveCommand<Unit, Unit> CancelCommand { get; }
         public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
 
+        public string SaveResult
+        {
+            get => _saveResult;
+            set => this.RaiseAndSetIfChanged(ref _saveResult, value);
+        }
+
         private async Task SaveEvent()
         {
             try
@@ -152,13 +159,40 @@ namespace Scheduler.ViewModels
                 Event.CheckIns = new List<CheckIn>(CheckIns);
                 Event.Organizer = Organizer;
 
-                await _eventService.SaveEvent(Event);
+                if (Event.EventId == 0)
+                {
+                    // New event
+                    EventService.CreateEvent(
+                        Event.Title,
+                        Event.StartTime,
+                        Event.EndTime,
+                        Event.Room,
+                        Event.Category,
+                        Event.Department ?? Models.Department.General, // Default to General if null
+                        _context
+                    );
+                    SaveResult = "Event created successfully";
+                }
+                else
+                {
+                    // Update existing event
+                    EventService.UpdateEvent(
+                        Event,
+                        Event.Title,
+                        Event.StartTime,
+                        Event.EndTime,
+                        Event.Room,
+                        Event.Category,
+                        Event.Department,
+                        _context
+                    );
+                    SaveResult = "Event updated successfully";
+                }
                 IsEditing = false;
             }
             catch (Exception ex)
             {
-                // Handle error (you might want to show a message to the user)
-                Console.WriteLine($"Error saving event: {ex.Message}");
+                SaveResult = $"Failed to save event: {ex.Message}";
             }
         }
 
@@ -166,13 +200,13 @@ namespace Scheduler.ViewModels
         {
             try
             {
-                await EventService.DeleteEvent(Event.EventId, _context);
+                EventService.DeleteEvent(Event.EventId, _context);
+                SaveResult = "Event deleted successfully";
                 // You might want to navigate away or close the view here
             }
             catch (Exception ex)
             {
-                // Handle error
-                Console.WriteLine($"Error deleting event: {ex.Message}");
+                SaveResult = $"Failed to delete event: {ex.Message}";
             }
         }
     }

@@ -1,19 +1,12 @@
 using Avalonia.Controls;
+namespace Scheduler.Views;
 using Avalonia.Markup.Xaml;
-using Scheduler.ViewModels;
 
-namespace Scheduler.Views
+
+public partial class SearchView : UserControl
 {
-    public partial class SearchView : UserControl
+    public SearchView()
     {
-        public SearchView()
-        {
-            InitializeComponent();
-        }
-
-        private void InitializeComponent()
-        {
-            AvaloniaXamlLoader.Load(this);
-        }
+        InitializeComponent();
     }
 } 

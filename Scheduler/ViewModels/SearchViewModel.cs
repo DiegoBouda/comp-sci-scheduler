@@ -38,7 +38,7 @@ namespace Scheduler.ViewModels
             this.WhenAnyValue(x => x.SearchText)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
                 .Throttle(TimeSpan.FromMilliseconds(300))
-                .InvokeCommand(SearchCommand);
+                .Subscribe(_ => SearchCommand.Execute().Subscribe());
         }
 
         public string SearchText
