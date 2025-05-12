@@ -82,7 +82,7 @@ namespace Scheduler.ViewModels
                 SaveResult = "Only staff members can create events";
                 return;
             }
-            var createEventVM = new CreateEventViewModel(_eventService, _context, staff);
+            var createEventVM = new CreateEventViewModel(_eventService, _context, staff, this);
             Content = createEventVM;
         }
 

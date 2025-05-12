@@ -182,19 +182,20 @@ namespace Scheduler.ViewModels
                     return;
                 }
 
-                // Update the event
-                _event.Title = Title;
-                _event.StartTime = startTime;
-                _event.EndTime = endTime;
-                _event.Room = SelectedRoom;
-                _event.RoomId = SelectedRoom.RoomId;
-                _event.Category = SelectedCategory;
-                _event.Department = SelectedDepartment;
-                _event.Organizer = _currentUser as Staff;
-                _event.OrganizerId = _currentUser.UserId;
+                EventService.UpdateEvent(
+                    _event,
+                    Title,
+                    startTime,
+                    endTime,
+                    SelectedRoom,
+                    SelectedCategory,
+                    SelectedDepartment,
+                    _context
+                );
 
-                await _context.SaveChangesAsync();
                 SaveResult = "Event updated successfully";
+                var searchVM = new SearchViewModel(_eventService, _context, _mainWindow);
+                _mainWindow.Content = searchVM;
             }
             catch (Exception ex)
             {

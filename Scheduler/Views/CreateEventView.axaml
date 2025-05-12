@@ -6,7 +6,7 @@
              x:DataType="vm:CreateEventViewModel">
 
     <Design.DataContext>
-        <vm:CreateEventViewModel/>
+        <vm:CreateEventViewModel EventService="{x:Null}" Context="{x:Null}" CurrentUser="{x:Null}" MainWindow="{x:Null}"/>
     </Design.DataContext>
 
     <ScrollViewer>

@@ -17,6 +17,7 @@ namespace Scheduler.ViewModels
         private readonly EventService _eventService;
         private readonly SchedulerContext _context;
         private readonly User _currentUser;
+        private readonly MainWindowViewModel _mainWindow;
         private string _title;
         private DateTime _startTime = DateTime.Now;
         private DateTime _endTime = DateTime.Now.AddHours(1);
@@ -29,18 +30,23 @@ namespace Scheduler.ViewModels
         private string _endDateText;
         private string _endTimeText;
 
-        public CreateEventViewModel(EventService eventService, SchedulerContext context, User currentUser)
+        public CreateEventViewModel(EventService eventService, SchedulerContext context, User currentUser, MainWindowViewModel mainWindow)
         {
             _eventService = eventService;
             _context = context;
             _currentUser = currentUser;
+            _mainWindow = mainWindow;
 
-            // Initialize commands
             CreateCommand = ReactiveCommand.CreateFromTask(CreateEvent);
-            CancelCommand = ReactiveCommand.Create(() => { /* Handle navigation back */ });
+            CancelCommand = ReactiveCommand.Create(() =>
+            {
+                var searchVM = new SearchViewModel(_eventService, _context, _mainWindow);
+                _mainWindow.Content = searchVM;
+            });
 
-            // Load available rooms
-            LoadRooms();
+            LoadAvailableRooms();
+            LoadCategories();
+            LoadDepartments();
 
             // Initialize time text
             StartDateText = _startTime.ToString("MM/dd/yyyy");
@@ -186,11 +192,11 @@ namespace Scheduler.ViewModels
         public ReactiveCommand<Unit, Unit> CreateCommand { get; }
         public ReactiveCommand<Unit, Unit> CancelCommand { get; }
 
-        private async Task LoadRooms()
+        private void LoadAvailableRooms()
         {
             try
             {
-                var rooms = await _context.Rooms.ToListAsync();
+                var rooms = _context.Rooms.ToList();
                 AvailableRooms.Clear();
                 foreach (var room in rooms)
                 {
@@ -207,13 +213,55 @@ namespace Scheduler.ViewModels
             }
         }
 
+        private void LoadCategories()
+        {
+            // Implementation of LoadCategories method
+        }
+
+        private void LoadDepartments()
+        {
+            // Implementation of LoadDepartments method
+        }
+
+        private bool ValidateInputs()
+        {
+            if (string.IsNullOrWhiteSpace(Title))
+            {
+                SaveResult = "Please enter a title for the event";
+                return false;
+            }
+
+            if (!DateTime.TryParse($"{StartDateText} {StartTimeText}", out DateTime startTime) || 
+                !DateTime.TryParse($"{EndDateText} {EndTimeText}", out DateTime endTime))
+            {
+                SaveResult = "Please enter valid date and time";
+                return false;
+            }
+
+            if (startTime >= endTime)
+            {
+                SaveResult = "End time must be after start time";
+                return false;
+            }
+
+            return true;
+        }
+
         private async Task CreateEvent()
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(Title))
+                if (!ValidateInputs())
                 {
-                    SaveResult = "Please enter a title for the event";
+                    return;
+                }
+
+                var startTime = DateTime.Parse($"{StartDateText} {StartTimeText}");
+                var endTime = DateTime.Parse($"{EndDateText} {EndTimeText}");
+
+                if (endTime <= startTime)
+                {
+                    SaveResult = "End time must be after start time";
                     return;
                 }
 
@@ -223,51 +271,43 @@ namespace Scheduler.ViewModels
                     return;
                 }
 
-                if (!DateTime.TryParse($"{StartDateText} {StartTimeText}", out DateTime startTime) || 
-                    !DateTime.TryParse($"{EndDateText} {EndTimeText}", out DateTime endTime))
+                if (SelectedCategory == null)
                 {
-                    SaveResult = "Please enter valid date and time";
+                    SaveResult = "Please select a category";
                     return;
                 }
 
-                if (startTime >= endTime)
+                if (SelectedDepartment == null)
                 {
-                    SaveResult = "End time must be after start time";
+                    SaveResult = "Please select a department";
                     return;
                 }
 
-                // Create the event using EventService
-                var evt = new Event
+                if (_currentUser is not Staff staff)
                 {
-                    Title = Title,
-                    StartTime = startTime,
-                    EndTime = endTime,
-                    Room = SelectedRoom,
-                    RoomId = SelectedRoom.RoomId,
-                    Category = SelectedCategory,
-                    Department = SelectedDepartment,
-                    Organizer = _currentUser as Staff,
-                    OrganizerId = _currentUser.UserId
-                };
+                    SaveResult = "Only staff members can create events";
+                    return;
+                }
 
-                _context.Events.Add(evt);
-                await _context.SaveChangesAsync();
+                EventService.CreateEvent(
+                    Title,
+                    startTime,
+                    endTime,
+                    SelectedRoom,
+                    SelectedCategory,
+                    SelectedDepartment,
+                    _context,
+                    staff
+                );
 
-                SaveResult = "Event created successfully";
-                // You might want to navigate back or to the event list here
+                SaveResult = "Event created successfully!";
+                var searchVM = new SearchViewModel(_eventService, _context, _mainWindow);
+                _mainWindow.Content = searchVM;
             }
             catch (Exception ex)
             {
-                var errorMessage = $"Failed to create event: {ex.Message}";
-                if (ex.InnerException != null)
-                {
-                    errorMessage += $"\nInner error: {ex.InnerException.Message}";
-                    if (ex.InnerException.InnerException != null)
-                    {
-                        errorMessage += $"\nDetails: {ex.InnerException.InnerException.Message}";
-                    }
-                }
-                SaveResult = errorMessage;
+                var errorMessage = ex.InnerException?.Message ?? ex.Message;
+                SaveResult = $"Failed to create event: {errorMessage}";
             }
         }
     }

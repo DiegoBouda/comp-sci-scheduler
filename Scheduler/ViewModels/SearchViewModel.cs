@@ -172,26 +172,7 @@ namespace Scheduler.ViewModels
 
             try
             {
-                // Check if user is already registered for this event
-                var existingCheckIn = await _context.CheckIns
-                    .FirstOrDefaultAsync(c => c.EventId == evt.EventId && c.UserId == _mainWindow.CurrentUser.UserId);
-
-                if (existingCheckIn != null)
-                {
-                    SearchResult = "You are already registered for this event";
-                    return;
-                }
-
-                // Create new check-in
-                var checkIn = new CheckIn
-                {
-                    EventId = evt.EventId,
-                    UserId = _mainWindow.CurrentUser.UserId,
-                    CheckInTime = DateTime.Now
-                };
-
-                _context.CheckIns.Add(checkIn);
-                await _context.SaveChangesAsync();
+                UserService.RegisterUserForEvent(_mainWindow.CurrentUser, evt, _context);
                 SearchResult = "Successfully joined the event!";
             }
             catch (Exception ex)
