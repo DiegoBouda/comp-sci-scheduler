@@ -204,14 +204,22 @@ namespace Scheduler.ViewModels
         {
             try
             {
-                _context.Events.Remove(Event);
-                await _context.SaveChangesAsync();
+                EventService.DeleteEvent(Event.EventId, _context);
                 SaveResult = "Event deleted successfully";
                 GoBack();
             }
             catch (Exception ex)
             {
-                SaveResult = $"Failed to delete event: {ex.Message}";
+                var errorMessage = $"Failed to delete event: {ex.Message}";
+                if (ex.InnerException != null)
+                {
+                    errorMessage += $"\nInner error: {ex.InnerException.Message}";
+                    if (ex.InnerException.InnerException != null)
+                    {
+                        errorMessage += $"\nDetails: {ex.InnerException.InnerException.Message}";
+                    }
+                }
+                SaveResult = errorMessage;
             }
         }
     }
