@@ -6,6 +6,7 @@ using Scheduler.Data;
 using System;
 using System.Threading.Tasks;
 using System.Collections.ObjectModel;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
 using Microsoft.EntityFrameworkCore;
@@ -22,9 +23,18 @@ namespace Scheduler.ViewModels
         private readonly SchedulerContext _context;
         private readonly MainWindowViewModel _mainWindow;
         private string _searchResult = string.Empty;
+        private string _searchText = string.Empty;
+        private EventCategory? _selectedCategory;
+        private Department? _selectedDepartment;
+        private DateTime? _startDate;
+        private DateTime? _endDate;
+        private bool _isStaff;
 
         public ObservableCollection<Event> Events { get; } = new();
+        public ObservableCollection<Event> FilteredEvents { get; } = new();
         public ReactiveCommand<Event, Unit> EditEventCommand { get; }
+        public ReactiveCommand<Event, Unit> JoinEventCommand { get; }
+        public ReactiveCommand<Event, Unit> ViewEventCommand { get; }
 
         public string SearchResult
         {
@@ -32,13 +42,115 @@ namespace Scheduler.ViewModels
             set => this.RaiseAndSetIfChanged(ref _searchResult, value);
         }
 
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _searchText, value);
+                ApplyFilters();
+            }
+        }
+
+        public EventCategory? SelectedCategory
+        {
+            get => _selectedCategory;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _selectedCategory, value);
+                ApplyFilters();
+            }
+        }
+
+        public Department? SelectedDepartment
+        {
+            get => _selectedDepartment;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _selectedDepartment, value);
+                ApplyFilters();
+            }
+        }
+
+        public DateTime? StartDate
+        {
+            get => _startDate;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _startDate, value);
+                ApplyFilters();
+            }
+        }
+
+        public DateTime? EndDate
+        {
+            get => _endDate;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _endDate, value);
+                ApplyFilters();
+            }
+        }
+
+        public IEnumerable<EventCategory> Categories => Enum.GetValues<EventCategory>();
+        public IEnumerable<Department> Departments => Enum.GetValues<Department>();
+
+        public bool IsStaff => _isStaff;
+
         public SearchViewModel(EventService eventService, SchedulerContext context, MainWindowViewModel mainWindow)
         {
             _eventService = eventService;
             _context = context;
             _mainWindow = mainWindow;
+            _isStaff = mainWindow.IsStaff;
             EditEventCommand = ReactiveCommand.Create<Event>(EditEvent);
+            JoinEventCommand = ReactiveCommand.Create<Event>(JoinEvent);
+            ViewEventCommand = ReactiveCommand.Create<Event>(ViewEvent);
             LoadAllEvents().ConfigureAwait(false);
+        }
+
+        private void ApplyFilters()
+        {
+            var filtered = Events.AsEnumerable();
+
+            // Apply text search
+            if (!string.IsNullOrWhiteSpace(SearchText))
+            {
+                filtered = filtered.Where(e => 
+                    e.Title.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ||
+                    e.Room.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Apply category filter
+            if (SelectedCategory.HasValue)
+            {
+                filtered = filtered.Where(e => e.Category == SelectedCategory.Value);
+            }
+
+            // Apply department filter
+            if (SelectedDepartment.HasValue)
+            {
+                filtered = filtered.Where(e => e.Department == SelectedDepartment.Value);
+            }
+
+            // Apply date range filter
+            if (StartDate.HasValue)
+            {
+                filtered = filtered.Where(e => e.StartTime.Date >= StartDate.Value.Date);
+            }
+            if (EndDate.HasValue)
+            {
+                filtered = filtered.Where(e => e.StartTime.Date <= EndDate.Value.Date);
+            }
+
+            // Update filtered collection
+            FilteredEvents.Clear();
+            foreach (var evt in filtered.OrderByDescending(e => e.StartTime))
+            {
+                FilteredEvents.Add(evt);
+            }
+
+            SearchResult = $"Found {FilteredEvents.Count} events";
         }
 
         private void EditEvent(Event evt)
@@ -50,12 +162,74 @@ namespace Scheduler.ViewModels
             }
         }
 
+        private async void JoinEvent(Event evt)
+        {
+            if (evt == null || _mainWindow.CurrentUser == null)
+            {
+                SearchResult = "Please log in to join events";
+                return;
+            }
+
+            try
+            {
+                // Check if user is already registered for this event
+                var existingCheckIn = await _context.CheckIns
+                    .FirstOrDefaultAsync(c => c.EventId == evt.EventId && c.UserId == _mainWindow.CurrentUser.UserId);
+
+                if (existingCheckIn != null)
+                {
+                    SearchResult = "You are already registered for this event";
+                    return;
+                }
+
+                // Create new check-in
+                var checkIn = new CheckIn
+                {
+                    EventId = evt.EventId,
+                    UserId = _mainWindow.CurrentUser.UserId,
+                    CheckInTime = DateTime.Now
+                };
+
+                _context.CheckIns.Add(checkIn);
+                await _context.SaveChangesAsync();
+                SearchResult = "Successfully joined the event!";
+            }
+            catch (Exception ex)
+            {
+                SearchResult = $"Error joining event: {ex.Message}";
+            }
+        }
+
+        private void ViewEvent(Event evt)
+        {
+            if (evt != null)
+            {
+                try
+                {
+                    SearchResult = $"Viewing event: {evt.Title}";
+                    var eventDisplayViewModel = new EventDisplayViewModel(evt, _eventService, _context, _mainWindow);
+                    _mainWindow.Content = eventDisplayViewModel;
+                }
+                catch (Exception ex)
+                {
+                    SearchResult = $"Error viewing event: {ex.Message}";
+                }
+            }
+            else
+            {
+                SearchResult = "No event selected";
+            }
+        }
+
         private async Task LoadAllEvents()
         {
             try
             {
                 var events = await _context.Events
                     .Include(e => e.Room)
+                    .Include(e => e.Organizer)
+                    .Include(e => e.Reminders)
+                    .Include(e => e.CheckIns)
                     .OrderByDescending(e => e.StartTime)
                     .ToListAsync();
 
@@ -65,7 +239,7 @@ namespace Scheduler.ViewModels
                     Events.Add(evt);
                 }
 
-                SearchResult = $"Found {events.Count} events";
+                ApplyFilters();
             }
             catch (Exception ex)
             {

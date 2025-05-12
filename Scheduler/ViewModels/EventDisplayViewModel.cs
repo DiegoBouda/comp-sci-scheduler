@@ -29,11 +29,15 @@ namespace Scheduler.ViewModels
         private ObservableCollection<CheckIn> _checkIns;
         private Staff _organizer;
         private string _saveResult;
+        private readonly MainWindowViewModel _mainWindow;
+        private bool _canDelete;
+        private bool _canEdit;
 
-        public EventDisplayViewModel(Event e, EventService eventService, SchedulerContext context)
+        public EventDisplayViewModel(Event e, EventService eventService, SchedulerContext context, MainWindowViewModel mainWindow)
         {
             _eventService = eventService;
             _context = context;
+            _mainWindow = mainWindow;
             Event = e;
             _title = e.Title;
             _startTime = e.StartTime;
@@ -47,11 +51,25 @@ namespace Scheduler.ViewModels
             _checkIns = new ObservableCollection<CheckIn>(e.CheckIns);
             _organizer = e.Organizer;
 
+            // Set permissions based on whether current user is the organizer
+            bool isOrganizer = _mainWindow.CurrentUser is Staff staff && 
+                             e.Organizer != null && 
+                             staff.UserId == e.Organizer.UserId;
+            _canDelete = isOrganizer;
+            _canEdit = isOrganizer;
+
             // Commands
             EditCommand = ReactiveCommand.Create(() => { IsEditing = true; });
             SaveCommand = ReactiveCommand.CreateFromTask(SaveEvent);
             CancelCommand = ReactiveCommand.Create(() => { IsEditing = false; });
             DeleteCommand = ReactiveCommand.CreateFromTask(DeleteEvent);
+            BackCommand = ReactiveCommand.Create(GoBack);
+        }
+
+        private void GoBack()
+        {
+            var searchViewModel = new SearchViewModel(_eventService, _context, _mainWindow);
+            _mainWindow.Content = searchViewModel;
         }
 
         public Event Event
@@ -136,11 +154,24 @@ namespace Scheduler.ViewModels
         public ReactiveCommand<Unit, Unit> SaveCommand { get; }
         public ReactiveCommand<Unit, Unit> CancelCommand { get; }
         public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
+        public ReactiveCommand<Unit, Unit> BackCommand { get; }
 
         public string SaveResult
         {
             get => _saveResult;
             set => this.RaiseAndSetIfChanged(ref _saveResult, value);
+        }
+
+        public bool CanDelete
+        {
+            get => _canDelete;
+            private set => this.RaiseAndSetIfChanged(ref _canDelete, value);
+        }
+
+        public bool CanEdit
+        {
+            get => _canEdit;
+            private set => this.RaiseAndSetIfChanged(ref _canEdit, value);
         }
 
         private async Task SaveEvent()
@@ -159,35 +190,8 @@ namespace Scheduler.ViewModels
                 Event.CheckIns = new List<CheckIn>(CheckIns);
                 Event.Organizer = Organizer;
 
-                if (Event.EventId == 0)
-                {
-                    // New event
-                    EventService.CreateEvent(
-                        Event.Title,
-                        Event.StartTime,
-                        Event.EndTime,
-                        Event.Room,
-                        Event.Category,
-                        Event.Department ?? Models.Department.General, // Default to General if null
-                        _context
-                    );
-                    SaveResult = "Event created successfully";
-                }
-                else
-                {
-                    // Update existing event
-                    EventService.UpdateEvent(
-                        Event,
-                        Event.Title,
-                        Event.StartTime,
-                        Event.EndTime,
-                        Event.Room,
-                        Event.Category,
-                        Event.Department,
-                        _context
-                    );
-                    SaveResult = "Event updated successfully";
-                }
+                await _context.SaveChangesAsync();
+                SaveResult = "Event updated successfully";
                 IsEditing = false;
             }
             catch (Exception ex)
@@ -200,9 +204,10 @@ namespace Scheduler.ViewModels
         {
             try
             {
-                EventService.DeleteEvent(Event.EventId, _context);
+                _context.Events.Remove(Event);
+                await _context.SaveChangesAsync();
                 SaveResult = "Event deleted successfully";
-                // You might want to navigate away or close the view here
+                GoBack();
             }
             catch (Exception ex)
             {

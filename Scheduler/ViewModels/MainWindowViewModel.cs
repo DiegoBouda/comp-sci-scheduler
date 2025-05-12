@@ -4,7 +4,6 @@ using ReactiveUI;
 using Scheduler.Data;
 using Scheduler.Models;
 using Scheduler.Services;
-
 using System.Reactive;
 
 namespace Scheduler.ViewModels
@@ -14,11 +13,17 @@ namespace Scheduler.ViewModels
         private ViewModelBase _content;
         private SchedulerContext _context;
         private EventService _eventService;
-        private UserService _userService;
-        public Staff? CurrentUser { get; private set; }
+        private User? _currentUser;
         private Boolean _visibleNavigation;
+        private string _saveResult = string.Empty;
+        private bool _isStaff;
 
         public bool IsLoggedOut => !VisibleNavigation;
+        public bool IsStaff
+        {
+            get => _isStaff;
+            private set => this.RaiseAndSetIfChanged(ref _isStaff, value);
+        }
 
         public Boolean VisibleNavigation
         {
@@ -29,10 +34,23 @@ namespace Scheduler.ViewModels
                 this.RaisePropertyChanged(nameof(IsLoggedOut));
             }
         }
+
         public ViewModelBase Content
         {
             get => _content;
             set => this.RaiseAndSetIfChanged(ref _content, value);
+        }
+
+        public User? CurrentUser
+        {
+            get => _currentUser;
+            private set => this.RaiseAndSetIfChanged(ref _currentUser, value);
+        }
+
+        public string SaveResult
+        {
+            get => _saveResult;
+            set => this.RaiseAndSetIfChanged(ref _saveResult, value);
         }
 
         public ReactiveCommand<Unit, Unit> RegisterCommand { get; }
@@ -53,17 +71,18 @@ namespace Scheduler.ViewModels
             ManageRoomsCommand = ReactiveCommand.Create(ShowRoom);
             SearchCommand = ReactiveCommand.Create(ShowSearch);
             CreateEventCommand = ReactiveCommand.Create(ShowCreateEvent);
+            ProfileCommand = ReactiveCommand.Create(ShowProfile);
             ShowLogin();
         }
 
         private void ShowCreateEvent()
         {
-            if (CurrentUser == null)
+            if (CurrentUser is not Staff staff)
             {
-                ShowLogin();
+                SaveResult = "Only staff members can create events";
                 return;
             }
-            var createEventVM = new CreateEventViewModel(_eventService, _context, CurrentUser);
+            var createEventVM = new CreateEventViewModel(_eventService, _context, staff);
             Content = createEventVM;
         }
 
@@ -75,7 +94,12 @@ namespace Scheduler.ViewModels
 
         private void ShowRoom()
         {
-            var roomVM = new RoomListViewModel(_context, CurrentUser);
+            if (CurrentUser is not Staff staff)
+            {
+                SaveResult = "Only staff members can manage rooms";
+                return;
+            }
+            var roomVM = new RoomListViewModel(_context, staff);
             Content = roomVM;
         }
 
@@ -96,10 +120,13 @@ namespace Scheduler.ViewModels
                     {
                         PrepareMainPage(staff);
                     }
-                    else
+                    else if (user is Client client)
                     {
-                        // Handle client login if needed
-                        loginVm.LoginResult = "Please login as staff to access this feature.";
+                        // For clients, only show search view and hide staff-only features
+                        CurrentUser = client;
+                        VisibleNavigation = true;
+                        IsStaff = false;
+                        ShowSearch();
                     }
                 }
             });
@@ -111,20 +138,30 @@ namespace Scheduler.ViewModels
         {
             CurrentUser = null;
             VisibleNavigation = false;
+            IsStaff = false;
             ShowLogin();
         }
 
         private void ShowProfile()
         {
-            var profileVM = new ProfileViewModel(CurrentUser, _context);
-            Content = profileVM;
+            if (CurrentUser != null)
+            {
+                var profileVM = new ProfileViewModel(CurrentUser, _context);
+                Content = profileVM;
+            }
+            else
+            {
+                SaveResult = "Please log in to view your profile";
+                ShowLogin();
+            }
         }
 
         private void PrepareMainPage(Staff user)
         {
             CurrentUser = user;
             VisibleNavigation = true;
-            ShowProfile();
+            IsStaff = true;
+            ShowSearch();
         }
     }
 }

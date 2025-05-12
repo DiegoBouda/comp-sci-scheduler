@@ -14,19 +14,69 @@
                    FontWeight="Bold"
                    HorizontalAlignment="Center"/>
 
-        <ListBox Items="{Binding Events}">
+        <!-- Filter Controls -->
+        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
+            <!-- Category Filter -->
+            <StackPanel Grid.Column="0" Grid.Row="0" Margin="5">
+                <TextBlock Text="Category:" Margin="0,0,0,5"/>
+                <ComboBox Items="{Binding Categories}"
+                         SelectedItem="{Binding SelectedCategory}"
+                         PlaceholderText="All Categories">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Department Filter -->
+            <StackPanel Grid.Column="1" Grid.Row="0" Margin="5">
+                <TextBlock Text="Department:" Margin="0,0,0,5"/>
+                <ComboBox Items="{Binding Departments}"
+                         SelectedItem="{Binding SelectedDepartment}"
+                         PlaceholderText="All Departments">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Search Text -->
+            <StackPanel Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="3" Margin="5">
+                <TextBlock Text="Search:" Margin="0,0,0,5"/>
+                <TextBox Text="{Binding SearchText, Mode=TwoWay}"
+                         Watermark="Search by title or room..."/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Events List -->
+        <ListBox Items="{Binding FilteredEvents}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Grid ColumnDefinitions="*,Auto" Margin="5">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="5">
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
                             <TextBlock Text="{Binding StartTime, StringFormat='{}{0:g}'}"/>
                             <TextBlock Text="{Binding Room.Name, StringFormat='Room: {0}'}"/>
                         </StackPanel>
                         <Button Grid.Column="1" 
+                                Content="View"
+                                Command="{Binding DataContext.ViewEventCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}"
+                                Margin="5,0"/>
+                        <Button Grid.Column="2" 
+                                Content="Join"
+                                Command="{Binding DataContext.JoinEventCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}"
+                                Margin="5,0"/>
+                        <Button Grid.Column="3" 
                                 Content="Edit"
                                 Command="{Binding DataContext.EditEventCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                CommandParameter="{Binding}"/>
+                                CommandParameter="{Binding}"
+                                IsVisible="{Binding DataContext.IsStaff, RelativeSource={RelativeSource AncestorType=ListBox}}"/>
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>
