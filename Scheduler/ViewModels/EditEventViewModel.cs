@@ -18,6 +18,7 @@ namespace Scheduler.ViewModels
         private readonly SchedulerContext _context;
         private readonly Staff _currentUser;
         private readonly Event _event;
+        private readonly MainWindowViewModel _mainWindow;
         private string _title;
         private DateTime _startTime;
         private DateTime _endTime;
@@ -32,12 +33,13 @@ namespace Scheduler.ViewModels
 
         public ObservableCollection<Room> AvailableRooms { get; } = new();
 
-        public EditEventViewModel(EventService eventService, SchedulerContext context, Staff currentUser, Event evt)
+        public EditEventViewModel(EventService eventService, SchedulerContext context, Staff currentUser, Event evt, MainWindowViewModel mainWindow)
         {
             _eventService = eventService;
             _context = context;
             _currentUser = currentUser;
             _event = evt;
+            _mainWindow = mainWindow;
 
             // Initialize properties from the event
             Title = evt.Title;
@@ -49,7 +51,11 @@ namespace Scheduler.ViewModels
 
             // Initialize commands
             SaveCommand = ReactiveCommand.CreateFromTask(SaveEvent);
-            CancelCommand = ReactiveCommand.Create(() => { /* Handle navigation back */ });
+            CancelCommand = ReactiveCommand.Create(() => 
+            {
+                var searchViewModel = new SearchViewModel(_eventService, _context, _mainWindow);
+                _mainWindow.Content = searchViewModel;
+            });
 
             // Load available rooms
             LoadRooms();

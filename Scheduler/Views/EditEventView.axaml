@@ -85,7 +85,7 @@
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,20,0,0">
                 <Button Content="Update" 
-                        Command="{Binding CreateCommand}"/>
+                        Command="{Binding SaveCommand}"/>
                 <Button Content="Cancel" 
                         Command="{Binding CancelCommand}"/>
             </StackPanel>

@@ -9,7 +9,7 @@ using System.Reactive;
 
 namespace Scheduler.ViewModels
 {
-    class MainWindowViewModel : ViewModelBase
+    public class MainWindowViewModel : ViewModelBase
     {
         private ViewModelBase _content;
         private SchedulerContext _context;
@@ -32,7 +32,7 @@ namespace Scheduler.ViewModels
         public ViewModelBase Content
         {
             get => _content;
-            private set => this.RaiseAndSetIfChanged(ref _content, value);
+            set => this.RaiseAndSetIfChanged(ref _content, value);
         }
 
         public ReactiveCommand<Unit, Unit> RegisterCommand { get; }
@@ -69,7 +69,7 @@ namespace Scheduler.ViewModels
 
         private void ShowSearch()
         {
-            var searchVM = new SearchViewModel(_eventService, _context);
+            var searchVM = new SearchViewModel(_eventService, _context, this);
             Content = searchVM;
         }
 

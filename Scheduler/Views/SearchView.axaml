@@ -9,32 +9,25 @@
     </Design.DataContext>
 
     <StackPanel Margin="20" Spacing="15">
-        <TextBlock Text="Search Events" 
+        <TextBlock Text="Events" 
                    FontSize="20" 
                    FontWeight="Bold"
                    HorizontalAlignment="Center"/>
 
-        <TextBox Watermark="Search by title, category, or department..." 
-                 Text="{Binding SearchText, Mode=TwoWay}"/>
-
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
-            <ComboBox Items="{Binding Categories}"
-                      SelectedItem="{Binding SelectedCategory}"
-                      PlaceholderText="Filter by Category"/>
-            
-            <ComboBox Items="{Binding Departments}"
-                      SelectedItem="{Binding SelectedDepartment}"
-                      PlaceholderText="Filter by Department"/>
-        </StackPanel>
-
-        <ListBox Items="{Binding FilteredEvents}">
+        <ListBox Items="{Binding Events}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Margin="5">
-                        <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding StartTime, StringFormat='{}{0:g}'}"/>
-                        <TextBlock Text="{Binding Room.Name, StringFormat='Room: {0}'}"/>
-                    </StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" Margin="5">
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding StartTime, StringFormat='{}{0:g}'}"/>
+                            <TextBlock Text="{Binding Room.Name, StringFormat='Room: {0}'}"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" 
+                                Content="Edit"
+                                Command="{Binding DataContext.EditEventCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}"/>
+                    </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
