@@ -35,7 +35,7 @@ namespace Scheduler.Models
         public List<CheckIn> CheckIns { get; set; }
 
         public int? OrganizerId { get; set; }
-        public Staff Organizer { get; set; }
+        public Staff? Organizer { get; set; }
 
         
 

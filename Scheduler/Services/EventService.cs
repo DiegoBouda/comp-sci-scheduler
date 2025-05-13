@@ -19,7 +19,7 @@ namespace Scheduler.Services
                 .Include(e => e.Room)
                 .Include(e => e.CheckIns)
                 .ToList(); }
-        public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context) 
+        public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context, Staff organizer) 
         {
             if (string.IsNullOrEmpty(title))
             {
@@ -29,6 +29,11 @@ namespace Scheduler.Services
             if (location == null)
             {
                 throw new ArgumentException("Location is required");
+            }
+
+            if (organizer == null)
+            {
+                throw new ArgumentException("Organizer is required");
             }
 
             if (startTime >= endTime)
@@ -63,8 +68,6 @@ namespace Scheduler.Services
                 throw new ArgumentException($"{department} is not valid.");
             }
 
-
-
             var evt = new Event
             {
                 Title = title,
@@ -73,7 +76,9 @@ namespace Scheduler.Services
                 Room = location,
                 RoomId = location.RoomId,
                 Category = category,
-                Department = department
+                Department = department,
+                Organizer = organizer,
+                OrganizerId = organizer.UserId
             };
             context.Events.Add(evt);
             context.SaveChanges();

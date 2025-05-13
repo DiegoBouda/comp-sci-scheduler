@@ -62,6 +62,11 @@ public class LoginViewModel : ViewModelBase
             
             if (user != null)
             {
+                if (IsStaffLogin && user is not Staff)
+                {
+                    LoginResult = "Invalid staff credentials!";
+                    return null;
+                }
                 LoginResult = "Login Successful!";
                 return user;
             }
