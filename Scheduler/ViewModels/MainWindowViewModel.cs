@@ -18,6 +18,7 @@ namespace Scheduler.ViewModels
         private string _saveResult = string.Empty;
         private bool _isStaff;
 
+
         public bool IsLoggedOut => !VisibleNavigation;
         public bool IsStaff
         {
@@ -60,6 +61,7 @@ namespace Scheduler.ViewModels
         public ReactiveCommand<Unit, Unit> ManageRoomsCommand { get; }
         public ReactiveCommand<Unit, Unit> SearchCommand { get; }
         public ReactiveCommand<Unit, Unit> CreateEventCommand { get; }
+        public ReactiveCommand<Unit, Unit> ShowUserListCommand { get; }
 
         public MainWindowViewModel()
         {
@@ -72,6 +74,10 @@ namespace Scheduler.ViewModels
             SearchCommand = ReactiveCommand.Create(ShowSearch);
             CreateEventCommand = ReactiveCommand.Create(ShowCreateEvent);
             ProfileCommand = ReactiveCommand.Create(ShowProfile);
+            ShowUserListCommand = ReactiveCommand.Create(() => {
+                Console.WriteLine("ShowUserListCommand executed");
+                ShowUserList();
+            });
             ShowLogin();
         }
 
@@ -162,6 +168,22 @@ namespace Scheduler.ViewModels
             VisibleNavigation = true;
             IsStaff = true;
             ShowSearch();
+        }
+
+        private void ShowUserList()
+        {
+            Console.WriteLine($"ShowUserList called. CurrentUser: {_currentUser?.GetType().Name ?? "null"}, IsStaff: {IsStaff}");
+            if (_currentUser is Staff)
+            {
+                Console.WriteLine("Creating new UserListViewModel...");
+                Content = new UserListViewModel(_context, this);
+                Console.WriteLine("UserListViewModel set as Content");
+            }
+            else
+            {
+                Console.WriteLine("Current user is not Staff, cannot show user list");
+                SaveResult = "Only staff members can manage users";
+            }
         }
     }
 }
