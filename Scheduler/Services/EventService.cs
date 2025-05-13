@@ -168,5 +168,10 @@ namespace Scheduler.Services
                 .Include(e => e.CheckIns)
                 .FirstOrDefault(e => e.EventId == eventId);
         }
+
+        public static int GetTotalCheckInForEvent(int eventId, SchedulerContext context)
+        {
+            return context.CheckIns.Count(c => c.EventId == eventId);
+        }
     }
 }

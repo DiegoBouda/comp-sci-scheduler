@@ -76,7 +76,6 @@ namespace Scheduler.Services
             {
                 var existingReminder = context.Reminders
                     .FirstOrDefault(r => r.EventId == evt.EventId && r.UserId == user.UserId);
-
                 if (existingReminder != null)
                 {
                     existingReminder.CancelReminder();
@@ -107,10 +106,7 @@ namespace Scheduler.Services
             context.SaveChanges();
         }
 
-        public static int GetTotalCheckInForEvent(int eventId, SchedulerContext context)
-        {
-            return context.CheckIns.Count(c => c.EventId == eventId);
-        }
+        
         
     }
 }
