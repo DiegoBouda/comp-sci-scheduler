@@ -43,37 +43,53 @@ namespace Scheduler.Services
 
 
 
-        public static void RegisterUserForEvent(User user, Event evt, SchedulerContext context)
+        public static RegistrationResult RegisterUserForEvent(User user, Event evt, SchedulerContext context,NotificationService notificationService)
         {
             if (user == null)
-                throw new ArgumentNullException(nameof(user), "User cannot be null");
-
+                throw new ArgumentNullException(nameof(user));
             if (evt == null)
-                throw new ArgumentNullException(nameof(evt), "Event cannot be null");
-
+                throw new ArgumentNullException(nameof(evt));
             if (evt.StartTime < DateTime.Now)
-                throw new InvalidOperationException("Cannot register for past events.");
+                return new RegistrationResult(false, "Cannot register for past events");
+
+            if (context.CheckIns.Any(e => 
+                e.UserId == user.UserId && e.EventId == evt.EventId))
+            {
+                return new RegistrationResult(false, "You're already registered for this event");
+            }
 
             var timeSlot = new TimeSlot(evt.StartTime, evt.EndTime);
-
             if (!user.IsAvailable(evt.StartTime, evt.EndTime))
             {
-                Console.WriteLine("User is not available during the event time.");
-                return;
+                return new RegistrationResult(false, "You're not available during this event");
             }
 
             try
             {
                 CheckInService.AddCheckIn(evt, user, context);
                 user.ReserveTimeSlot(timeSlot);
+                ReminderService.CreateDefaultReminderForEvent(evt, user, context, notificationService);
 
-                ReminderService.CreateDefaultReminderForEvent(evt, user, context);
-
-                Console.WriteLine($"Successfully registered {user.UserName} for event: {evt.Title}");
+                return new RegistrationResult(true, 
+                    $"Successfully registered for: {evt.Title}\n" +
+                    $"Reminder set for {evt.StartTime - evt.DefaultReminderOffset}");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Failed to register: {ex.Message}");
+                return new RegistrationResult(false, 
+                    $"Registration failed: {ex.Message}");
+            }
+        }
+
+        public class RegistrationResult
+        {
+            public bool Success { get; }
+            public string Message { get; } // just a helper class
+            
+            public RegistrationResult(bool success, string message)
+            {
+                Success = success;
+                Message = message;
             }
         }
 
