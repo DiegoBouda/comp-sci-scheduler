@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Scheduler.Data;
 using Scheduler.Models;
+using Scheduler.Views;
 namespace Scheduler.Services
 {
     public class EventService
@@ -78,7 +79,8 @@ namespace Scheduler.Services
                 Category = category,
                 Department = department,
                 Organizer = organizer,
-                OrganizerId = organizer.UserId
+                OrganizerId = organizer.UserId,
+                MaxCapacity = location.Capacity
             };
             context.Events.Add(evt);
             context.SaveChanges();
@@ -106,12 +108,18 @@ namespace Scheduler.Services
                 throw new ArgumentException("End time must be after start time");
             }
 
+            var originalStartTime = evt.StartTime;
+
             evt.Title = title;
             evt.StartTime = startTime;
             evt.EndTime = endTime;
             evt.Room = location;
             evt.Category = category;
             evt.Department = department;
+            if (originalStartTime != startTime)
+            {
+                ReminderService.UpdateReminder(evt, context, MainWindow.NotificationService);
+            }
             context.SaveChanges();
         }
         public static void DeleteEvent(int eventId, SchedulerContext context)
@@ -159,6 +167,11 @@ namespace Scheduler.Services
                 .Include(e => e.Room)
                 .Include(e => e.CheckIns)
                 .FirstOrDefault(e => e.EventId == eventId);
+        }
+
+        public static int GetTotalCheckInForEvent(int eventId, SchedulerContext context)
+        {
+            return context.CheckIns.Count(c => c.EventId == eventId);
         }
     }
 }

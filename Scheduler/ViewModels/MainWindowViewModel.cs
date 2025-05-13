@@ -18,6 +18,7 @@ namespace Scheduler.ViewModels
         private string _saveResult = string.Empty;
         private bool _isStaff;
 
+
         public bool IsLoggedOut => !VisibleNavigation;
         public bool IsStaff
         {

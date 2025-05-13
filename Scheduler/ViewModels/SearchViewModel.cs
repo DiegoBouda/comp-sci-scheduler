@@ -14,6 +14,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Avalonia.Controls;
+using Scheduler.Views;
 
 namespace Scheduler.ViewModels
 {
@@ -170,15 +171,8 @@ namespace Scheduler.ViewModels
                 return;
             }
 
-            try
-            {
-                UserService.RegisterUserForEvent(_mainWindow.CurrentUser, evt, _context);
-                SearchResult = "Successfully joined the event!";
-            }
-            catch (Exception ex)
-            {
-                SearchResult = $"Error joining event: {ex.Message}";
-            }
+            var result = UserService.RegisterUserForEvent(_mainWindow.CurrentUser, evt, _context, MainWindow.NotificationService);
+            SearchResult = result.Message;
         }
 
         private void ViewEvent(Event evt)

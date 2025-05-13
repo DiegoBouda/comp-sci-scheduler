@@ -46,7 +46,7 @@ namespace Scheduler.ViewModels
             _category = e.Category;
             _department = e.Department;
             _maxCapacity = e.MaxCapacity;
-            _currentRegistrations = e.CurrentRegistrations;
+            _currentRegistrations = EventService.GetTotalCheckInForEvent(e.EventId, context);
             _reminders = new ObservableCollection<Reminder>(e.Reminders);
             _checkIns = new ObservableCollection<CheckIn>(e.CheckIns);
             _organizer = e.Organizer;
@@ -123,7 +123,7 @@ namespace Scheduler.ViewModels
         public int MaxCapacity
         {
             get => _maxCapacity;
-            set => this.RaiseAndSetIfChanged(ref _maxCapacity, value);
+            set => _maxCapacity = value;
         }
 
         public int CurrentRegistrations
