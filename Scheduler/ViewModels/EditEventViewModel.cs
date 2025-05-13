@@ -19,6 +19,7 @@ namespace Scheduler.ViewModels
         private readonly Staff _currentUser;
         private readonly Event _event;
         private readonly MainWindowViewModel _mainWindow;
+
         private string _title;
         private DateTime _startTime;
         private DateTime _endTime;

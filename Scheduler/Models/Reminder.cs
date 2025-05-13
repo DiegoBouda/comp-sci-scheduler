@@ -1,5 +1,6 @@
 using System;
 using System.Timers;
+using Avalonia.Threading;
 namespace Scheduler.Models
 {
     public class Reminder
@@ -15,28 +16,16 @@ namespace Scheduler.Models
         public int UserId { get; set; } // User ID Foreign Key
         public User User { get; set; } // Navigation property for User
 
-        public Reminder(DateTime notifyTime, string message, Event evt)
-        {
-            if (notifyTime <= DateTime.Now)
-            {
-                throw new ArgumentException("Reminder time must be in the future", nameof(NotifyTime));
-            }
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                throw new ArgumentException("Reminder message cannot be empty.", nameof(message));
-            }
-            if (evt == null)
-            {
-                throw new ArgumentNullException(nameof(evt), "Reminder must be linked to a valid event.");
-            }
-            Message = message;
-            NotifyTime = notifyTime;
-            Event = evt;
-        }
+        public NotificationService NotificationService{ get; set; }
+
         public Reminder() {}
 
         public void SendReminder() { 
-            Console.WriteLine($"🔔 Reminder: {Message} (Event ID: {Event.Title}) at {NotifyTime}");
+            Dispatcher.UIThread.Post(() => 
+            {
+                NotificationService.ShowNotification("Reminder", Message);
+                Console.WriteLine($"🔔 Reminder: {Message}");
+            });
         } 
 
         public bool IsReminderDue() { return DateTime.Now >= NotifyTime ;} // Check if it is time to send reminder

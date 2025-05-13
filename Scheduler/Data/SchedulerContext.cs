@@ -107,6 +107,7 @@ namespace Scheduler.Data
             modelBuilder.Ignore<RoomService>();
             modelBuilder.Ignore<CheckInService>();
             modelBuilder.Ignore<ReminderService>();
+            modelBuilder.Ignore<NotificationService>();
 
             base.OnModelCreating(modelBuilder);
         }

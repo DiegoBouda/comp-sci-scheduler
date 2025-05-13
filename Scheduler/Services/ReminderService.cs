@@ -8,7 +8,7 @@ namespace Scheduler.Services
     {
         public ReminderService(){}
 
-        public static Reminder CreateDefaultReminderForEvent(Event evt, User user, SchedulerContext context)
+        public static Reminder CreateDefaultReminderForEvent(Event evt, User user, SchedulerContext context, NotificationService notificationService)
         {
             if (!evt.DefaultReminderOffset.HasValue)
             {
@@ -27,7 +27,8 @@ namespace Scheduler.Services
             Event = evt,
             EventId = evt.EventId,
             User = user,
-            UserId = user.UserId
+            UserId = user.UserId,
+            NotificationService = notificationService
         };
 
         context.Reminders.Add(reminder);
