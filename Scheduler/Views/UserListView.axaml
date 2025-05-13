@@ -4,10 +4,6 @@
              x:Class="Scheduler.Views.UserListView"
              x:DataType="vm:UserListViewModel">
 
-    <Design.DataContext>
-        <vm:UserListViewModel/>
-    </Design.DataContext>
-
     <StackPanel Margin="20" Spacing="15">
         <TextBlock Text="Client Management" 
                    FontSize="20" 
@@ -22,35 +18,32 @@
 
         <!-- Users List -->
         <ListBox Items="{Binding Users}" 
-                 SelectedItem="{Binding SelectedUser}" 
-                 Height="300">
+                 Height="500">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Margin="5">
-                        <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding Email}"/>
-                        <TextBlock Text="{Binding PreferredCategory, StringFormat='Preferred Category: {0}'}"/>
-                    </StackPanel>
+                    <Grid ColumnDefinitions="*, Auto" Margin="5">
+                        <StackPanel Grid.Column="0" Spacing="5">
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding Email}"/>
+                            <TextBlock Text="{Binding PreferredCategory, StringFormat='Preferred Category: {0}'}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" 
+                                  Orientation="Horizontal" 
+                                  Spacing="10" 
+                                  VerticalAlignment="Center">
+                            <Button Content="View Details"
+                                    Command="{Binding DataContext.ViewUserDetailsCommand, 
+                                              RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"/>
+                            <Button Content="Edit"
+                                    Command="{Binding DataContext.EditUserCommand, 
+                                              RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"/>
+                        </StackPanel>
+                    </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
-
-        <!-- Action Buttons for selected user -->
-        <StackPanel Orientation="Horizontal" 
-                    HorizontalAlignment="Center" 
-                    Spacing="10">
-            <Button Content="View Details"
-                    Command="{Binding ViewUserDetailsCommand}"
-                    CommandParameter="{Binding SelectedUser}"
-                    IsEnabled="{Binding SelectedUser, Converter={StaticResource NotNullConverter}}"/>
-
-            <Button Content="Edit User"
-                    Command="{Binding EditUserCommand}"
-                    IsEnabled="{Binding SelectedUser, Converter={StaticResource NotNullConverter}}"/>
-
-            <Button Content="Back" 
-                    Command="{Binding BackCommand}"/>
-        </StackPanel>
 
         <!-- Status Message -->
         <TextBlock Text="{Binding SearchResult}"

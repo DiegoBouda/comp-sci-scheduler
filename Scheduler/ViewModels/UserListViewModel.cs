@@ -25,19 +25,39 @@ namespace Scheduler.ViewModels
 
         public UserListViewModel(SchedulerContext context, MainWindowViewModel mainWindow)
         {
+            Console.WriteLine("Initializing UserListViewModel...");
+            
+            if (context == null)
+            {
+                Console.WriteLine("Error: context is null!");
+                return;
+            }
+            
             _context = context;
             _mainWindow = mainWindow;
             _eventService = new EventService();
             _users = new ObservableCollection<User>();
 
+            Console.WriteLine("Checking database connection...");
+            try
+            {
+                var dbConnectionTest = _context.Database.CanConnect();
+                Console.WriteLine($"Database connection test result: {dbConnectionTest}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Database connection error: {ex}");
+            }
+
             // Initialize commands
             LoadUsersCommand = ReactiveCommand.CreateFromTask(LoadUsers);
-            BackCommand = ReactiveCommand.Create(GoBack);
             ViewUserDetailsCommand = ReactiveCommand.Create<User>(ViewUserDetails);
-            EditUserCommand = ReactiveCommand.Create(EditUser);
+            EditUserCommand = ReactiveCommand.Create<User>(EditUser);
 
+            Console.WriteLine("Commands initialized, about to load users...");
             // Load users when the view model is created
             LoadUsersCommand.Execute().Subscribe();
+            Console.WriteLine("Initial user load command executed");
         }
 
         public ObservableCollection<User> Users
@@ -76,29 +96,34 @@ namespace Scheduler.ViewModels
         }
 
         public ReactiveCommand<Unit, Unit> LoadUsersCommand { get; }
-        public ReactiveCommand<Unit, Unit> BackCommand { get; }
         public ReactiveCommand<User, Unit> ViewUserDetailsCommand { get; }
-        public ReactiveCommand<Unit, Unit> EditUserCommand { get; }
+        public ReactiveCommand<User, Unit> EditUserCommand { get; }
 
         private async Task LoadUsers()
         {
             try
             {
+                Console.WriteLine("Starting to load users...");
                 // Get all users and filter to only show clients
-                var users = UserService.GetAllUsers(_context)
-                    .Where(u => u.Role == "Client")
-                    .ToList();
+                var allUsers = UserService.GetAllUsers(_context).ToList();
+                Console.WriteLine($"Total users found: {allUsers.Count}");
+                
+                var users = allUsers.Where(u => u.Role == "Client").ToList();
+                Console.WriteLine($"Client users found: {users.Count}");
 
                 Users.Clear();
                 foreach (var user in users)
                 {
                     Users.Add(user);
+                    Console.WriteLine($"Added user: {user.Name} ({user.Email})");
                 }
 
                 SearchResult = $"Found {Users.Count} clients";
+                Console.WriteLine($"Finished loading users. Total in collection: {Users.Count}");
             }
             catch (Exception ex)
             {
+                Console.WriteLine($"Error in LoadUsers: {ex}");
                 SearchResult = $"Error loading clients: {ex.Message}";
             }
         }
@@ -135,21 +160,15 @@ namespace Scheduler.ViewModels
             }
         }
 
-        private void GoBack()
+        private void EditUser(User user)
         {
-            var searchViewModel = new SearchViewModel(_eventService, _context, _mainWindow);
-            _mainWindow.Content = searchViewModel;
-        }
-
-        private void EditUser()
-        {
-            if (SelectedUser == null)
+            if (user == null)
             {
                 StatusMessage = "Please select a user to edit.";
                 return;
             }
 
-            var editUserViewModel = new EditUserViewModel(SelectedUser, _context, _mainWindow);
+            var editUserViewModel = new EditUserViewModel(user, _context, _mainWindow);
             _mainWindow.Content = editUserViewModel;
         }
     }

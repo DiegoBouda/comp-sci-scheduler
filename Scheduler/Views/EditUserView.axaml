@@ -17,23 +17,29 @@
                        HorizontalAlignment="Center"/>
 
             <!-- User Information -->
-            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,10">
+            <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,10">
                 <!-- Name -->
                 <TextBlock Text="Name:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding Name}" 
                         Grid.Row="0" Grid.Column="1" 
+                        Width="300"
+                        HorizontalAlignment="Left"
                         VerticalAlignment="Center"/>
 
                 <!-- Email -->
                 <TextBlock Text="Email:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding Email}" 
                         Grid.Row="1" Grid.Column="1" 
+                        Width="300"
+                        HorizontalAlignment="Left"
                         VerticalAlignment="Center"/>
 
                 <!-- Username -->
                 <TextBlock Text="Username:" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding Username}" 
                         Grid.Row="2" Grid.Column="1" 
+                        Width="300"
+                        HorizontalAlignment="Left"
                         VerticalAlignment="Center"/>
 
                 <!-- Preferred Category (for clients) -->
@@ -43,16 +49,10 @@
                 <ComboBox Grid.Row="3" Grid.Column="1" 
                          SelectedItem="{Binding PreferredCategory}"
                          Items="{Binding AvailableCategories}"
-                         VerticalAlignment="Center"/>
-
-                <!-- Department (for staff) -->
-                <TextBlock Text="Department:" 
-                          Grid.Row="4" Grid.Column="0" 
-                          VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="4" Grid.Column="1" 
-                         SelectedItem="{Binding Department}"
-                         Items="{Binding AvailableDepartments}"
-                         VerticalAlignment="Center"/>
+                         Width="300"
+                         HorizontalAlignment="Left"
+                         VerticalAlignment="Center"
+                         PlaceholderText="Select a category"/>
             </Grid>
 
             <!-- Action Buttons -->

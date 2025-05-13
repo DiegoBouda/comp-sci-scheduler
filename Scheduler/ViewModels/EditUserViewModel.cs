@@ -21,7 +21,6 @@ namespace Scheduler.ViewModels
         private string _email;
         private string _username;
         private EventCategory? _preferredCategory;
-        private Department? _department;
 
         public EditUserViewModel(User user, SchedulerContext context, MainWindowViewModel mainWindow)
         {
@@ -34,13 +33,13 @@ namespace Scheduler.ViewModels
             _email = user.Email;
             _username = user.UserName;
             _preferredCategory = user is Client client ? client.PreferredEventCategory : null;
-            _department = user is Staff staff ? staff.Department : null;
 
             // Initialize commands
             BackCommand = ReactiveCommand.Create(GoBack);
             SaveCommand = ReactiveCommand.CreateFromTask(SaveChanges);
         }
-        
+
+        public Array AvailableCategories => Enum.GetValues(typeof(EventCategory));
 
         public string Name
         {
@@ -64,12 +63,6 @@ namespace Scheduler.ViewModels
         {
             get => _preferredCategory;
             set => this.RaiseAndSetIfChanged(ref _preferredCategory, value);
-        }
-
-        public Department? Department
-        {
-            get => _department;
-            set => this.RaiseAndSetIfChanged(ref _department, value);
         }
 
         public string StatusMessage
@@ -104,10 +97,6 @@ namespace Scheduler.ViewModels
                 if (_user is Client client)
                 {
                     client.PreferredEventCategory = PreferredCategory;
-                }
-                else if (_user is Staff staff)
-                {
-                    staff.Department = Department;
                 }
 
                 await _context.SaveChangesAsync();
