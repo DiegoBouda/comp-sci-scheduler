@@ -123,7 +123,7 @@ namespace Scheduler.ViewModels
         public int MaxCapacity
         {
             get => _maxCapacity;
-            set => this.RaiseAndSetIfChanged(ref _maxCapacity, value);
+            set => _maxCapacity = value;
         }
 
         public int CurrentRegistrations

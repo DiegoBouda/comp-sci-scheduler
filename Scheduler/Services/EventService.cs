@@ -78,7 +78,8 @@ namespace Scheduler.Services
                 Category = category,
                 Department = department,
                 Organizer = organizer,
-                OrganizerId = organizer.UserId
+                OrganizerId = organizer.UserId,
+                MaxCapacity = location.Capacity
             };
             context.Events.Add(evt);
             context.SaveChanges();
