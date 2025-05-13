@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Scheduler.Data;
 using Scheduler.Models;
+using Scheduler.Views;
 namespace Scheduler.Services
 {
     public class EventService
@@ -107,12 +108,18 @@ namespace Scheduler.Services
                 throw new ArgumentException("End time must be after start time");
             }
 
+            var originalStartTime = evt.StartTime;
+
             evt.Title = title;
             evt.StartTime = startTime;
             evt.EndTime = endTime;
             evt.Room = location;
             evt.Category = category;
             evt.Department = department;
+            if (originalStartTime != startTime)
+            {
+                ReminderService.UpdateReminder(evt, context, MainWindow.NotificationService);
+            }
             context.SaveChanges();
         }
         public static void DeleteEvent(int eventId, SchedulerContext context)
