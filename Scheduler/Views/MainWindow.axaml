@@ -26,6 +26,9 @@
             <Button Content="Create Event"
                     Command="{Binding CreateEventCommand}"
                     IsVisible="{Binding IsStaff}"/>
+            <Button Content="Manage Users"
+                    Command="{Binding ShowUserListCommand}"
+                    IsVisible="{Binding IsStaff}"/>
             <Button Content="Manage Rooms"
                     Command="{Binding ManageRoomsCommand}"
                     IsVisible="{Binding IsStaff}"/>

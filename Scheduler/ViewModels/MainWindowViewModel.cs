@@ -60,6 +60,7 @@ namespace Scheduler.ViewModels
         public ReactiveCommand<Unit, Unit> ManageRoomsCommand { get; }
         public ReactiveCommand<Unit, Unit> SearchCommand { get; }
         public ReactiveCommand<Unit, Unit> CreateEventCommand { get; }
+        public ReactiveCommand<Unit, Unit> ShowUserListCommand { get; }
 
         public MainWindowViewModel()
         {
@@ -72,6 +73,7 @@ namespace Scheduler.ViewModels
             SearchCommand = ReactiveCommand.Create(ShowSearch);
             CreateEventCommand = ReactiveCommand.Create(ShowCreateEvent);
             ProfileCommand = ReactiveCommand.Create(ShowProfile);
+            ShowUserListCommand = ReactiveCommand.Create(ShowUserList);
             ShowLogin();
         }
 
@@ -162,6 +164,14 @@ namespace Scheduler.ViewModels
             VisibleNavigation = true;
             IsStaff = true;
             ShowSearch();
+        }
+
+        private void ShowUserList()
+        {
+            if (_currentUser is Staff)
+            {
+                Content = new UserListViewModel(_context, this);
+            }
         }
     }
 }
