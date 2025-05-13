@@ -81,18 +81,7 @@ namespace Scheduler.Services
             }
         }
 
-        public class RegistrationResult
-        {
-            public bool Success { get; }
-            public string Message { get; } // just a helper class
-            
-            public RegistrationResult(bool success, string message)
-            {
-                Success = success;
-                Message = message;
-            }
-        }
-
+        
         
 
 
@@ -238,3 +227,14 @@ namespace Scheduler.Services
 
     }
 }
+public class RegistrationResult
+        {
+            public bool Success { get; }
+            public string Message { get; } // just a helper class
+            
+            public RegistrationResult(bool success, string message)
+            {
+                Success = success;
+                Message = message;
+            }
+        }
