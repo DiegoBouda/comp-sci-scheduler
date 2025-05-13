@@ -19,6 +19,7 @@ namespace Scheduler.ViewModels
         private readonly Staff _currentUser;
         private readonly Event _event;
         private readonly MainWindowViewModel _mainWindow;
+
         private string _title;
         private DateTime _startTime;
         private DateTime _endTime;
@@ -32,6 +33,8 @@ namespace Scheduler.ViewModels
         private string _endTimeText;
 
         public ObservableCollection<Room> AvailableRooms { get; } = new();
+        public IEnumerable<Department> Departments => Enum.GetValues(typeof(Department)).Cast<Department>();
+    public IEnumerable<EventCategory> Categories => Enum.GetValues(typeof(EventCategory)).Cast<EventCategory>();
 
         public EditEventViewModel(EventService eventService, SchedulerContext context, Staff currentUser, Event evt, MainWindowViewModel mainWindow)
         {
