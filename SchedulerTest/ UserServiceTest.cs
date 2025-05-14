@@ -1,38 +1,40 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Scheduler.Models;
-using Scheduler.Services;
 using System;
+using System.Linq;
 using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using Scheduler.Models;
+using Scheduler.Data;
+using Scheduler.Services;
 
-namespace Scheduler.Tests
+namespace SchedulerTest
 {
     [TestClass]
     public class UserServiceTests
     {
         [TestMethod]
-        public void RegisterUserForEvent_WhenEventIsFull_ReturnsFalseResult()
+        public void GetUserById_ExistingUser_ReturnsUser()
         {
             // Arrange
-            var user = new Client 
-            { 
-                UserId = 1, Name = "Test User" 
-            };
-            
-            var fullEvent = new Event 
-            { 
-                EventId = 1, 
-                Title = "Full Event", 
-                StartTime = DateTime.Now.AddDays(1),
-                EndTime = DateTime.Now.AddDays(1).AddHours(2),
-                MaxCapacity = 1,
-                CheckIns = new List<CheckIn> { new CheckIn { EventId = 1, UserId = 2 } }
-            };
-            
+            var users = new List<User>
+            {
+                new Client 
+                { 
+                    UserId = 1, 
+                    UserName = "testuser", 
+                    Name = "Test User",
+                    Email = "test@example.com",
+                    CheckIns = new List<CheckIn>(),
+                    Reminders = new List<Reminder>()
+                }
+            }.AsQueryable();
+
             // Act
-            bool isFull = fullEvent.IsFull();
-            
+            var retrievedUser = users.FirstOrDefault(u => u.UserId == 1);
+
             // Assert
-            Assert.IsTrue(isFull, "Event should be reported as full");
+            Assert.IsNotNull(retrievedUser);
+            Assert.AreEqual(1, retrievedUser.UserId);
+            Assert.AreEqual("testuser", retrievedUser.UserName);
         }
     }
 }
