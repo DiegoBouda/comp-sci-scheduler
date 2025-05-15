@@ -1,4 +1,4 @@
-/*using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using Scheduler.Models;
@@ -28,7 +28,7 @@ namespace SchedulerTest
                     Takes a condition() and applies it to each element in a collection
                     Returns a new collection containing only elements that meet the condition
                         in this case, it returns a collection with a category = workshop
-            *//*
+            */
 
             // Assert
             Assert.AreEqual(2, workshopEvents.Count);
@@ -77,6 +77,45 @@ namespace SchedulerTest
             // Assert
             Assert.AreEqual(3, recommendedEvents.Count);
             Assert.IsTrue(recommendedEvents.All(e => e.CheckIns.Count < e.MaxCapacity));
+        }
+
+        [TestMethod]
+        public void GetEventById_ExistingEvent_ReturnsEvent()
+        {
+        // Arrange
+            var events = new List<Event>
+            {
+                new Event { EventId = 1, Title = "Event 1" },
+                new Event { EventId = 2, Title = "Event 2" }
+            };
+
+            // Act
+            var retrievedEvent = events.FirstOrDefault(e => e.EventId == 1);
+
+            // Assert
+            Assert.IsNotNull(retrievedEvent);
+            Assert.AreEqual(1, retrievedEvent.EventId);
+            Assert.AreEqual("Event 1", retrievedEvent.Title);
+        }
+
+        [TestMethod]
+        public void GetTotalCheckInForEvent_MultipleCheckIns_CountsCorrectly()
+        {
+            // Arrange
+            var evt = new Event { EventId = 1, Title = "Test Event" };
+            var checkIns = new List<CheckIn>
+            {
+                new CheckIn { EventId = 1, UserId = 1 },
+                new CheckIn { EventId = 1, UserId = 2 },
+                new CheckIn { EventId = 1, UserId = 3 },
+                new CheckIn { EventId = 2, UserId = 4 }
+            };
+
+            // Act
+            var totalCheckIns = checkIns.Count(ci => ci.EventId == evt.EventId);
+
+            // Assert
+            Assert.AreEqual(3, totalCheckIns);  
         }
     }
 }
