@@ -97,16 +97,16 @@ namespace SchedulerTest
 
 /*
     GetUserById
-        Purpose: Get a user from the database by their unique user ID
-        Returns: The user with the matching ID
+        purpose: Get a user from the database by their unique user ID
+        returns: The user with the matching ID
 
     GetUserByUsername
-        Purpose: Get a user from the database by their username
-        Returns: The user with the matching username
+        purpose: Get a user from the database by their username
+        returns: The user with the matching username
 
     AuthenticateUser
-        Purpose: Validate user credentials and check user role
-        Returns:
+        purpose: Validate user credentials and check user role
+        returns:
             The authenticated user if credentials are correct and role matches
             
             null if:
@@ -114,7 +114,7 @@ namespace SchedulerTest
                 Password is incorrect
                 Role doesn't match user type
 
-            Specific behaviors:
+            specific behaviors:
                 For staff users, it includes their managed events
                 Checks if the user is of the correct type (Staff or Client)
 */
