@@ -1,8 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Scheduler.ViewModels"
+             xmlns:local="using:Scheduler"
              x:Class="Scheduler.Views.SearchView"
              x:DataType="vm:SearchViewModel">
+    <UserControl.Resources>
+        <local:BoolToMyEventsConverter x:Key="BoolToMyEventsConverter"/>
+        <local:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+    </UserControl.Resources>
 
     <Design.DataContext>
         <vm:SearchViewModel/>
@@ -13,6 +18,10 @@
                    FontSize="20" 
                    FontWeight="Bold"
                    HorizontalAlignment="Center"/>
+        <Button Grid.Column="1"
+                    Content="{Binding ShowRegisteredEvents, Converter={StaticResource BoolToMyEventsConverter}}"
+                    Command="{Binding ToggleRegisteredEventsCommand}"
+                    HorizontalAlignment="Right"/>
 
         <!-- Filter Controls -->
         <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
@@ -53,7 +62,7 @@
         </Grid>
 
         <!-- Events List -->
-        <ListBox Items="{Binding FilteredEvents}">
+        <ListBox Items="{Binding DisplayedEvents}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="5">
@@ -71,12 +80,16 @@
                                 Content="Join"
                                 Command="{Binding DataContext.JoinEventCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                 CommandParameter="{Binding}"
-                                Margin="5,0"/>
+                                Margin="5,0"
+                                IsVisible="{Binding DataContext.ShowRegisteredEvents, 
+                                            Converter={StaticResource InverseBooleanConverter},
+                                            RelativeSource={RelativeSource AncestorType=ListBox}}"/>
                         <Button Grid.Column="3" 
                                 Content="Edit"
                                 Command="{Binding DataContext.EditEventCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                 CommandParameter="{Binding}"
                                 IsVisible="{Binding DataContext.IsStaff, RelativeSource={RelativeSource AncestorType=ListBox}}"/>
+                        
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

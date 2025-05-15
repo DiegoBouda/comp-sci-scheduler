@@ -26,12 +26,31 @@ namespace Scheduler.ViewModels
         private DateTime? _startDate;
         private DateTime? _endDate;
         private bool _isStaff;
+        private ObservableCollection<Event> _registeredEvents = new();
+        private bool _showRegisteredEvents;
 
         public ObservableCollection<Event> Events { get; } = new();
         public ObservableCollection<Event> FilteredEvents { get; } = new();
         public ReactiveCommand<Event, Unit> EditEventCommand { get; }
         public ReactiveCommand<Event, Unit> JoinEventCommand { get; }
         public ReactiveCommand<Event, Unit> ViewEventCommand { get; }
+        public ReactiveCommand<Unit, Unit> ToggleRegisteredEventsCommand { get; }
+        public ObservableCollection<Event> DisplayedEvents => 
+             ShowRegisteredEvents ? RegisteredEvents : FilteredEvents;
+        public ObservableCollection<Event> RegisteredEvents
+        {
+            get => _registeredEvents;
+            set => this.RaiseAndSetIfChanged(ref _registeredEvents, value);
+        }
+        public bool ShowRegisteredEvents
+        {
+            get => _showRegisteredEvents;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _showRegisteredEvents, value);
+                LoadAllEvents().ConfigureAwait(false);
+            }
+        }
 
         public string SearchResult
         {
@@ -103,6 +122,10 @@ namespace Scheduler.ViewModels
             EditEventCommand = ReactiveCommand.Create<Event>(EditEvent);
             JoinEventCommand = ReactiveCommand.Create<Event>(JoinEvent);
             ViewEventCommand = ReactiveCommand.Create<Event>(ViewEvent);
+            ToggleRegisteredEventsCommand = ReactiveCommand.Create(() => 
+            {
+                ShowRegisteredEvents = !ShowRegisteredEvents;
+            });
             LoadAllEvents().ConfigureAwait(false);
         }
 
@@ -196,20 +219,40 @@ namespace Scheduler.ViewModels
         {
             try
             {
-                var events = await _context.Events
-                    .Include(e => e.Room)
-                    .Include(e => e.Organizer)
-                    .Include(e => e.Reminders)
-                    .Include(e => e.CheckIns)
-                    .OrderByDescending(e => e.StartTime)
-                    .ToListAsync();
-
-                Events.Clear();
-                foreach (var evt in events)
+                if (ShowRegisteredEvents && _mainWindow.CurrentUser != null)
                 {
-                    Events.Add(evt);
+                    var events = await Task.Run(() => 
+                        UserService.GetRegisteredEventsForUser(_mainWindow.CurrentUser.UserId, _context));
+                    
+                    Events.Clear();
+                    foreach (var evt in events)
+                    {
+                        Events.Add(evt);
+                    }
+                    
+                    RegisteredEvents.Clear();
+                    foreach (var evt in events)
+                    {
+                        RegisteredEvents.Add(evt);
+                    }
                 }
+                else
+                {
+                    var events = await _context.Events
+                        .Include(e => e.Room)
+                        .Include(e => e.Organizer)
+                        .Include(e => e.Reminders)
+                        .Include(e => e.CheckIns)
+                        .OrderByDescending(e => e.StartTime)
+                        .ToListAsync();
 
+                    Events.Clear();
+                    foreach (var evt in events)
+                    {
+                        Events.Add(evt);
+                    }
+                }
+                
                 ApplyFilters();
             }
             catch (Exception ex)
