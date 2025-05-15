@@ -166,7 +166,7 @@ namespace Scheduler.ViewModels
                 SearchResult = "Please log in to join events";
                 return;
             }
-
+            // add validation
             var result = UserService.RegisterUserForEvent(_mainWindow.CurrentUser, evt, _context, MainWindow.NotificationService);
             SearchResult = result.Message;
         }
