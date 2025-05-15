@@ -9,18 +9,22 @@ namespace Scheduler.Services
 {
     public class EventService
     {
-        public EventService(){
+        public EventService()
+        {
 
         }
 
 
         // Methods
-        public static List<Event> GetAllEvents(SchedulerContext context) { 
+        public static List<Event> GetAllEvents(SchedulerContext context)
+        {
             return context.Events
                 .Include(e => e.Room)
                 .Include(e => e.CheckIns)
-                .ToList(); }
-        public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context, Staff organizer) 
+                .ToList();
+        }
+
+        public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context, Staff organizer)
         {
             if (string.IsNullOrEmpty(title))
             {
@@ -48,7 +52,7 @@ namespace Scheduler.Services
             }
 
             TimeSpan duration = endTime - startTime;
-            
+
             if (duration < TimeSpan.FromMinutes(15))
             {
                 throw new ArgumentException("Event duration must be at least 15 minutes.");
@@ -63,7 +67,7 @@ namespace Scheduler.Services
             {
                 throw new ArgumentException($"{category} is not valid.");
             }
-            
+
             if (!Enum.IsDefined(typeof(Department), department))
             {
                 throw new ArgumentException($"{department} is not valid.");
@@ -129,7 +133,7 @@ namespace Scheduler.Services
                 throw new ArgumentException($"Event with ID {eventId} not found");
 
             context.Events.Remove(evt);
-            context.SaveChanges(); 
+            context.SaveChanges();
         }
         public static List<Event> FilterEventsByCategory(EventCategory category, SchedulerContext context)
         {
@@ -138,7 +142,7 @@ namespace Scheduler.Services
                 .Include(e => e.Room)
                 .ToList();
         }
-        
+
         public static List<Event> RecommendEvents(int userId, SchedulerContext context)
         {
             return context.Events
@@ -151,8 +155,8 @@ namespace Scheduler.Services
         public static int GetTotalCheckInDays(int userId, DateTime month, SchedulerContext context)
         {
             return context.CheckIns
-                .Where(c => c.UserId == userId && 
-                            c.CheckInTime.Month == month.Month && 
+                .Where(c => c.UserId == userId &&
+                            c.CheckInTime.Month == month.Month &&
                             c.CheckInTime.Year == month.Year)
                 .Select(c => c.CheckInTime.Date)
                 .Distinct()
@@ -172,6 +176,17 @@ namespace Scheduler.Services
         public static int GetTotalCheckInForEvent(int eventId, SchedulerContext context)
         {
             return context.CheckIns.Count(c => c.EventId == eventId);
+        }
+        
+        public static List<User> GetUsersForEvent(Event evt, SchedulerContext context)
+        {
+            return
+                 context.CheckIns
+                .Where(c => c.EventId == evt.EventId)
+                .Include(c => c.User)
+                .Select(c => c.User)
+                .OrderBy(u => u.Name)
+                .ToList();
         }
     }
 }

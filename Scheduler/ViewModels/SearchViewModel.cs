@@ -10,10 +10,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Linq;
 using Microsoft.EntityFrameworkCore;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using System.Windows.Input;
-using Avalonia.Controls;
 using Scheduler.Views;
 
 namespace Scheduler.ViewModels

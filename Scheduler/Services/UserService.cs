@@ -93,6 +93,44 @@ namespace Scheduler.Services
             }
         }
 
+        public static UnregistrationResult UnregisterUserFromEvent(User user, Event evt, SchedulerContext context)
+        {
+            if (user == null)
+                throw new ArgumentNullException(nameof(user));
+            if (evt == null)
+                throw new ArgumentNullException(nameof(evt));
+
+            try
+            {
+
+                CheckInService.RemoveCheckIn(user, evt, context);
+                user.ReleaseTimeSlot(evt.StartTime, evt.EndTime);
+                ReminderService.RemoveReminderForEvent(user, evt, context);
+                
+                context.SaveChanges();
+                
+                return new UnregistrationResult(true, 
+                    $"Successfully unregistered from: {evt.Title}");
+            }
+            catch (Exception ex)
+            {
+                return new UnregistrationResult(false, 
+                    $"Unregistration failed: {ex.Message}");
+            }
+        }
+
+        public class UnregistrationResult
+        {
+            public bool Success { get; }
+            public string Message { get; }
+            
+            public UnregistrationResult(bool success, string message)
+            {
+                Success = success;
+                Message = message;
+            }
+        }
+
         
 
 

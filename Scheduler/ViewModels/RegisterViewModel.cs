@@ -102,7 +102,7 @@ public class RegisterViewModel : ViewModelBase
         try
         {
             string result;
-            
+
             if (IsStaffRegistration)
             {
                 result = UserService.RegisterStaff(Name, Username, Email, DepartmentInput, Password, _context);
@@ -111,7 +111,7 @@ public class RegisterViewModel : ViewModelBase
             {
                 result = UserService.RegisterClient(Name, Username, Email, CategoryInput, Password, _context);
             }
-            
+
             RegistrationResult = result;
         }
         catch (Exception ex)
