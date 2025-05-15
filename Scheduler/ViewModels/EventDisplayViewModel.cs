@@ -8,6 +8,7 @@ using Scheduler.Data;
 using System;
 using System.Threading.Tasks;
 using System.Reactive.Linq;
+using System.Linq;
 
 namespace Scheduler.ViewModels
 {
@@ -32,6 +33,8 @@ namespace Scheduler.ViewModels
         private readonly MainWindowViewModel _mainWindow;
         private bool _canDelete;
         private bool _canEdit;
+        private ObservableCollection<User> _registeredUsers;
+        private bool _isUserRegistered;
 
         public EventDisplayViewModel(Event e, EventService eventService, SchedulerContext context, MainWindowViewModel mainWindow)
         {
@@ -50,13 +53,20 @@ namespace Scheduler.ViewModels
             _reminders = new ObservableCollection<Reminder>(e.Reminders);
             _checkIns = new ObservableCollection<CheckIn>(e.CheckIns);
             _organizer = e.Organizer;
+            _registeredUsers = new ObservableCollection<User>(EventService.GetUsersForEvent(e, context));
 
             // Set permissions based on whether current user is the organizer
-            bool isOrganizer = _mainWindow.CurrentUser is Staff staff && 
-                             e.Organizer != null && 
+            bool isOrganizer = _mainWindow.CurrentUser is Staff staff &&
+                             e.Organizer != null &&
                              staff.UserId == e.Organizer.UserId;
             _canDelete = isOrganizer;
             _canEdit = isOrganizer;
+            if (mainWindow.CurrentUser != null)
+            {
+                IsUserRegistered = context.CheckIns.Any(c => c.UserId == mainWindow.CurrentUser.UserId && 
+                c.EventId == e.EventId);
+            }
+            
 
             // Commands
             EditCommand = ReactiveCommand.Create(() => { IsEditing = true; });
@@ -64,12 +74,24 @@ namespace Scheduler.ViewModels
             CancelCommand = ReactiveCommand.Create(() => { IsEditing = false; });
             DeleteCommand = ReactiveCommand.CreateFromTask(DeleteEvent);
             BackCommand = ReactiveCommand.Create(GoBack);
+            UnregisterCommand = ReactiveCommand.CreateFromTask(UnregisterFromEvent);
+        }
+        public bool IsUserRegistered
+        {
+            get => _isUserRegistered;
+            set => this.RaiseAndSetIfChanged(ref _isUserRegistered, value);
         }
 
         private void GoBack()
         {
             var searchViewModel = new SearchViewModel(_eventService, _context, _mainWindow);
             _mainWindow.Content = searchViewModel;
+        }
+
+        public ObservableCollection<User> RegisteredUsers
+        {
+            get => _registeredUsers;
+            set => this.RaiseAndSetIfChanged(ref _registeredUsers, value);
         }
 
         public Event Event
@@ -155,6 +177,7 @@ namespace Scheduler.ViewModels
         public ReactiveCommand<Unit, Unit> CancelCommand { get; }
         public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
         public ReactiveCommand<Unit, Unit> BackCommand { get; }
+        public ReactiveCommand<Unit, Unit> UnregisterCommand { get; }
 
         public string SaveResult
         {
@@ -198,6 +221,24 @@ namespace Scheduler.ViewModels
             {
                 SaveResult = $"Failed to save event: {ex.Message}";
             }
+        }
+        private async Task UnregisterFromEvent()
+        {
+            if (_mainWindow.CurrentUser == null || Event == null) return;
+            
+            var result = UserService.UnregisterUserFromEvent(
+                _mainWindow.CurrentUser, 
+                Event, 
+                _context);
+
+            if (result.Success)
+            {
+                RegisteredUsers = new ObservableCollection<User>(EventService.GetUsersForEvent(Event, _context));
+                CurrentRegistrations = EventService.GetTotalCheckInForEvent(Event.EventId, _context);
+                IsUserRegistered = false;
+            }
+            
+            SaveResult = result.Message;
         }
 
         private async Task DeleteEvent()

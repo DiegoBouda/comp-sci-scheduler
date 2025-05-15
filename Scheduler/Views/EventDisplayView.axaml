@@ -52,23 +52,44 @@
             <TextBlock Text="CurrentRegistration:" Grid.Row="8" Grid.Column="0" VerticalAlignment="Center"/>
             <TextBlock Text="{Binding CurrentRegistrations}" Grid.Row="8" Grid.Column="1" VerticalAlignment="Center"/>
         </Grid>
+        <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="10" Margin="0,20">
+        <StackPanel Spacing="10">
+                <TextBlock Text="Registered Users:" 
+                        FontWeight="Bold"/>
+                <ListBox Items="{Binding RegisteredUsers}" Height="200">
+                <ListBox.ItemTemplate>
+                        <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding UserName}" FontStyle="Italic"/>
+                        </StackPanel>
+                        </DataTemplate>
+                </ListBox.ItemTemplate>
+                </ListBox>
+        </StackPanel>
+        </Border>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,20,0,0">
-            <Button Content="Back to List" 
-                    Command="{Binding BackCommand}"/>
-            <Button Content="Edit" 
-                    Command="{Binding EditCommand}"
-                    IsVisible="{Binding CanEdit}"/>
-            <Button Content="Save" 
-                    Command="{Binding SaveCommand}"
-                    IsVisible="{Binding IsEditing}"/>
-            <Button Content="Cancel" 
-                    Command="{Binding CancelCommand}"
-                    IsVisible="{Binding IsEditing}"/>
-            <Button Content="Delete" 
-                    Command="{Binding DeleteCommand}"
-                    IsVisible="{Binding CanDelete}"
-                    Classes="Danger"/>
+                <Button Content="Back to List" 
+                        Command="{Binding BackCommand}"/>
+                <Button Content="Edit" 
+                        Command="{Binding EditCommand}"
+                        IsVisible="{Binding CanEdit}"/>
+                <Button Content="Save" 
+                        Command="{Binding SaveCommand}"
+                        IsVisible="{Binding IsEditing}"/>
+                <Button Content="Cancel" 
+                        Command="{Binding CancelCommand}"
+                        IsVisible="{Binding IsEditing}"/>
+                <Button Content="Delete" 
+                        Command="{Binding DeleteCommand}"
+                        IsVisible="{Binding CanDelete}"
+                        Classes="Danger"/>
+                <Button Content="Unregister" 
+                        Command="{Binding UnregisterCommand}"
+                        IsVisible="{Binding IsUserRegistered}"
+                        Classes="Warning"
+                        Margin="5,0"/>
         </StackPanel>
 
         <TextBlock Text="{Binding SaveResult}"

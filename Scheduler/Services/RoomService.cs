@@ -9,7 +9,6 @@ namespace Scheduler.Services
     public class RoomService
     {
         public RoomService(){}
-
         public static Room AddRoom(Room room, SchedulerContext context)
         {
             if (context.Rooms.Any(r => r.Name == room.Name))
@@ -19,7 +18,6 @@ namespace Scheduler.Services
             context.SaveChanges();
             return room;
         }
-
         public static bool IsRoomAvailable(int roomId, DateTime start, DateTime end, SchedulerContext context)
         {
             var room = context.Rooms.Include(r => r.ReservedTimeSlots).FirstOrDefault(r => r.RoomId == roomId);
@@ -27,18 +25,21 @@ namespace Scheduler.Services
             return room.IsAvailable(start, end);
         }
 
-        public static void ReserveRoom(int roomId, TimeSlot timeSlot, SchedulerContext context)
+        public static RegistrationResult ReserveRoom(int roomId, TimeSlot timeSlot, SchedulerContext context)
         {
             var room = context.Rooms.Include(r => r.ReservedTimeSlots).FirstOrDefault(r => r.RoomId == roomId);
-            if (room == null) throw new KeyNotFoundException("Room not found.");
+            if (room == null) return new RegistrationResult(false, "no such room");
 
-            if (!room.IsAvailable(timeSlot.Start, timeSlot.End))
-                throw new InvalidOperationException("Room is not available during the requested timeslot.");
+            else if (!room.IsAvailable(timeSlot.Start, timeSlot.End))
+                return new RegistrationResult(false, "Room is not available during the requested timeslot.");
 
-            room.ReserveTimeSlot(timeSlot);
-            context.SaveChanges();
+            else 
+            {
+                room.ReserveTimeSlot(timeSlot);
+                context.SaveChanges();
+                return new RegistrationResult(true, "Room registration successful");
+            }
         }
-
         public static Room? GetRoomByName(string name, SchedulerContext context)
         {
             return context.Rooms
@@ -56,8 +57,6 @@ namespace Scheduler.Services
         {
             return context.Rooms.ToList();
         }
-
-
     }
 
 }

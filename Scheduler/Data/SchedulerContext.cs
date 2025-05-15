@@ -2,6 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Scheduler.Models;
 using Scheduler.Services;
 using Microsoft.EntityFrameworkCore.Design;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 namespace Scheduler.Data
 {
     public class SchedulerContextFactory : IDesignTimeDbContextFactory<SchedulerContext>
@@ -19,10 +22,10 @@ namespace Scheduler.Data
         public SchedulerContext(DbContextOptions<SchedulerContext> options) : base(options)
         {
         }
-        public SchedulerContext(): base()
+        public SchedulerContext() : base()
         {
         }
-        
+
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Staff> Staffs { get; set; }
         public virtual DbSet<Client> Clients { get; set; }
@@ -46,7 +49,7 @@ namespace Scheduler.Data
                 .HasDiscriminator<string>("Role")
                 .HasValue<Client>("Client")
                 .HasValue<Staff>("Staff");
-            
+
             modelBuilder.Entity<Staff>()
                 .HasMany(s => s.ManagedEvents)
                 .WithOne(e => e.Organizer)
@@ -78,7 +81,7 @@ namespace Scheduler.Data
                 .WithMany(u => u.CheckIns)
                 .HasForeignKey(ci => ci.UserId);
 
-  
+
             modelBuilder.Entity<Reminder>()
                 .HasOne(r => r.User)
                 .WithMany(u => u.Reminders)
@@ -94,12 +97,12 @@ namespace Scheduler.Data
                 entity.HasOne(ts => ts.Room)
                     .WithMany(r => r.ReservedTimeSlots)
                     .HasForeignKey(ts => ts.RoomId)
-                    .OnDelete(DeleteBehavior.Cascade); 
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(ts => ts.User)
                     .WithMany(u => u.ReservedTimeSlots)
                     .HasForeignKey(ts => ts.UserId)
-                    .OnDelete(DeleteBehavior.Cascade); 
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Ignore<EventService>();
@@ -110,6 +113,19 @@ namespace Scheduler.Data
             modelBuilder.Ignore<NotificationService>();
 
             base.OnModelCreating(modelBuilder);
+        }
+        public void RemoveTimeSlot(DateTime start, DateTime end, int? userId = null, int? roomId = null)
+        {
+            var slot = TimeSlots
+                .FirstOrDefault(t => t.Start == start && 
+                                t.End == end &&
+                                t.UserId == userId && 
+                                t.RoomId == roomId);
+            
+            if (slot != null)
+            {
+                TimeSlots.Remove(slot);
+            }
         }
     }
 }

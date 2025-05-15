@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Scheduler.Interfaces;
-
+using Scheduler.Data;
 
 namespace Scheduler.Models{
     public enum RoomType
@@ -11,16 +11,16 @@ namespace Scheduler.Models{
         Classroom
     }
 
-    public abstract class Room :  IResourceAvailability
+    public abstract class Room : IResourceAvailability
     {
         public int RoomId { get; set; }
         public string Name { get; set; }
-        
+
         public int Capacity { get; set; }
         public List<TimeSlot> ReservedTimeSlots { get; set; } = new List<TimeSlot>();
         public List<Event> Events { get; set; } = new();
 
-        public Room() {}
+        public Room() { }
 
         public abstract string Reserve();
 
@@ -45,6 +45,16 @@ namespace Scheduler.Models{
             Classroom c => c.IsLab ? "Classroom (Lab)" : "Classroom",
             _ => "Unknown"
         };
+        public void ReleaseTimeSlot(DateTime start, DateTime end, SchedulerContext context)
+        {
+            var slot = ReservedTimeSlots.FirstOrDefault(t => t.Start == start && t.End == end);
+            
+            if (slot != null)
+            {
+                ReservedTimeSlots.Remove(slot);
+                context.RemoveTimeSlot(start, end, roomId: this.RoomId);
+            }
+        }
 
     }
 }

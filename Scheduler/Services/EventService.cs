@@ -1,26 +1,30 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Scheduler.Data;
 using Scheduler.Models;
-using Scheduler.Views;
 namespace Scheduler.Services
 {
     public class EventService
     {
-        public EventService(){
+        public EventService()
+        {
 
         }
 
 
         // Methods
-        public static List<Event> GetAllEvents(SchedulerContext context) { 
+        public static List<Event> GetAllEvents(SchedulerContext context)
+        {
             return context.Events
                 .Include(e => e.Room)
                 .Include(e => e.CheckIns)
-                .ToList(); }
-        public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context, Staff organizer) 
+                .ToList();
+        }
+
+        public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context, Staff organizer)
         {
             if (string.IsNullOrEmpty(title))
             {
@@ -48,7 +52,7 @@ namespace Scheduler.Services
             }
 
             TimeSpan duration = endTime - startTime;
-            
+
             if (duration < TimeSpan.FromMinutes(15))
             {
                 throw new ArgumentException("Event duration must be at least 15 minutes.");
@@ -63,7 +67,7 @@ namespace Scheduler.Services
             {
                 throw new ArgumentException($"{category} is not valid.");
             }
-            
+
             if (!Enum.IsDefined(typeof(Department), department))
             {
                 throw new ArgumentException($"{department} is not valid.");
@@ -86,50 +90,103 @@ namespace Scheduler.Services
             context.SaveChanges();
         }
 
-        public static void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department? department, SchedulerContext context)
+        public static UpdateEventResult UpdateEvent(Event evt, string title, DateTime newStartTime, DateTime newEndTime, Room newRoom, EventCategory category, Department? department, SchedulerContext context)
         {
-            if (evt == null)
+            try
             {
-                throw new ArgumentNullException(nameof(evt), "Event cannot be null");
-            }
+                if (evt == null) throw new ArgumentNullException(nameof(evt));
+                if (string.IsNullOrEmpty(title)) throw new ArgumentException("Title is required");
+                if (newRoom == null) throw new ArgumentException("Location is required");
+                if (newStartTime >= newEndTime) throw new ArgumentException("End time must be after start time");
+                bool roomChanged = evt.RoomId != newRoom.RoomId;
+                bool timeChanged = evt.StartTime != newStartTime || evt.EndTime != newEndTime;
+                if (roomChanged || timeChanged)
+                {
+                    if (roomChanged)
+                    {
+                        evt.Room.ReleaseTimeSlot(evt.StartTime, evt.EndTime, context);
+                    }
 
-            if (string.IsNullOrEmpty(title))
+                    if (timeChanged)
+                    {
+                        if (!newRoom.IsAvailable(newStartTime, newEndTime))
+                        {
+                            var timeSlot = new TimeSlot(evt.StartTime, evt.EndTime);
+                            RoomService.ReserveRoom(evt.RoomId, timeSlot, context);
+                            return new UpdateEventResult(false, "Selected room not available");
+                        }
+                    }
+                    var registeredUsers = GetUsersForEvent(evt, context);
+                    foreach (var user in registeredUsers)
+                    {
+                        UserService.UnregisterUserFromEvent(user, evt, context);
+                    }
+                    RoomService.ReserveRoom(newRoom.RoomId, new TimeSlot(newStartTime, newEndTime), context);
+                }
+                evt.Title = title;
+                evt.StartTime = newStartTime;
+                evt.EndTime = newEndTime;
+                evt.Room = newRoom;
+                evt.RoomId = newRoom.RoomId;
+                evt.Category = category;
+                evt.Department = department;
+                evt.CheckIns.Clear();
+                evt.Reminders.Clear();
+                context.SaveChanges();
+                return new UpdateEventResult(true, $"Event updated successfully.");
+            }
+            catch (Exception ex)
             {
-                throw new ArgumentException("Title is required");
+                return new UpdateEventResult(false, $"Failed to update event: {ex.Message}");
             }
+        }
 
-            if (location == null)
+        public class UpdateEventResult
+        {
+            public bool Success { get; }
+            public string Message { get; }
+            public List<string> UnregisteredUsers { get; }
+            
+            public UpdateEventResult(bool success, string message, List<string> unregisteredUsers = null)
             {
-                throw new ArgumentException("Location is required");
+                Success = success;
+                Message = message;
+                UnregisteredUsers = unregisteredUsers ?? new List<string>();
             }
-
-            if (startTime >= endTime)
-            {
-                throw new ArgumentException("End time must be after start time");
-            }
-
-            var originalStartTime = evt.StartTime;
-
-            evt.Title = title;
-            evt.StartTime = startTime;
-            evt.EndTime = endTime;
-            evt.Room = location;
-            evt.Category = category;
-            evt.Department = department;
-            if (originalStartTime != startTime)
-            {
-                ReminderService.UpdateReminder(evt, context, MainWindow.NotificationService);
-            }
-            context.SaveChanges();
         }
         public static void DeleteEvent(int eventId, SchedulerContext context)
         {
-            var evt = context.Events.Find(eventId);
+            var evt = context.Events
+                .Include(e => e.CheckIns)
+                    .ThenInclude(c => c.User)
+                .Include(e => e.Reminders)
+                .Include(e => e.Room)
+                .FirstOrDefault(e => e.EventId == eventId);
+
             if (evt == null)
                 throw new ArgumentException($"Event with ID {eventId} not found");
 
-            context.Events.Remove(evt);
-            context.SaveChanges(); 
+            try
+            {
+                foreach (var checkIn in evt.CheckIns)
+                {
+                    checkIn.User.ReleaseTimeSlot(evt.StartTime, evt.EndTime, context);
+                }
+                evt.Room.ReleaseTimeSlot(evt.StartTime, evt.EndTime, context);
+                foreach (var reminder in evt.Reminders)
+                {
+                    reminder.CancelReminder();
+                    context.Reminders.Remove(reminder);
+                }
+                context.CheckIns.RemoveRange(evt.CheckIns);
+                context.Events.Remove(evt);
+
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Failed to delete event and its dependencies", ex);
+            }
         }
         public static List<Event> FilterEventsByCategory(EventCategory category, SchedulerContext context)
         {
@@ -138,7 +195,7 @@ namespace Scheduler.Services
                 .Include(e => e.Room)
                 .ToList();
         }
-        
+
         public static List<Event> RecommendEvents(int userId, SchedulerContext context)
         {
             return context.Events
@@ -151,8 +208,8 @@ namespace Scheduler.Services
         public static int GetTotalCheckInDays(int userId, DateTime month, SchedulerContext context)
         {
             return context.CheckIns
-                .Where(c => c.UserId == userId && 
-                            c.CheckInTime.Month == month.Month && 
+                .Where(c => c.UserId == userId &&
+                            c.CheckInTime.Month == month.Month &&
                             c.CheckInTime.Year == month.Year)
                 .Select(c => c.CheckInTime.Date)
                 .Distinct()
@@ -172,6 +229,17 @@ namespace Scheduler.Services
         public static int GetTotalCheckInForEvent(int eventId, SchedulerContext context)
         {
             return context.CheckIns.Count(c => c.EventId == eventId);
+        }
+        
+        public static List<User> GetUsersForEvent(Event evt, SchedulerContext context)
+        {
+            return
+                 context.CheckIns
+                .Where(c => c.EventId == evt.EventId)
+                .Include(c => c.User)
+                .Select(c => c.User)
+                .OrderBy(u => u.Name)
+                .ToList();
         }
     }
 }
