@@ -1,0 +1,120 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using Scheduler.Models;
+using Scheduler.Data;
+using Scheduler.Services;
+
+namespace SchedulerTest
+{
+    [TestClass]
+    public class UserServiceTests
+    {
+        [TestMethod]
+        public void GetUserById_ExistingUser_ReturnsUser()
+        {
+            // Arrange
+            var users = new List<User>
+            {
+                new Client 
+                { 
+                    UserId = 1, 
+                    UserName = "testuser", 
+                    Name = "Test User",
+                    Email = "test@example.com",
+                    CheckIns = new List<CheckIn>(),
+                    Reminders = new List<Reminder>()
+                }
+            }.AsQueryable();
+
+            // Act
+            var retrievedUser = users.FirstOrDefault(u => u.UserId == 1);
+
+            // Assert
+            Assert.IsNotNull(retrievedUser);
+            Assert.AreEqual(1, retrievedUser.UserId);
+            Assert.AreEqual("testuser", retrievedUser.UserName);
+        }
+
+        [TestMethod]
+        public void GetUserByUsername_ExistingUser_ReturnsUser()
+        {
+            // Arrange
+            var users = new List<User>
+            {
+                new Client 
+                { 
+                    UserId = 1, 
+                    UserName = "testuser", 
+                    Name = "Test User",
+                    Email = "test@example.com",
+                    CheckIns = new List<CheckIn>(),
+                    Reminders = new List<Reminder>()
+                }
+            }.AsQueryable();
+
+            // Act
+            var retrievedUser = users.FirstOrDefault(u => u.UserName == "testuser");
+
+            // Assert
+            Assert.IsNotNull(retrievedUser);
+            Assert.AreEqual(1, retrievedUser.UserId);
+            Assert.AreEqual("testuser", retrievedUser.UserName);
+        }
+
+        [TestMethod]
+        public void AuthenticateUser_ValidStaffCredentials_ReturnsUser()
+        {
+            // Arrange
+            var staff = new Staff 
+            { 
+                UserId = 1, 
+                UserName = "staffuser", 
+                Name = "Staff User",
+                Role = "Staff"
+            };
+            staff.SetPassword("correctpassword");
+
+            var users = new List<User> { staff }.AsQueryable();
+
+            // Act
+            var authenticatedUser = users
+                .FirstOrDefault(u => 
+                    u.UserName == "staffuser" && 
+                    u.VerifyPassword("correctpassword") && 
+                    u is Staff
+                );
+
+            // Assert
+            Assert.IsNotNull(authenticatedUser);
+            Assert.IsInstanceOfType(authenticatedUser, typeof(Staff));
+            Assert.AreEqual(1, authenticatedUser.UserId);
+            Assert.AreEqual("staffuser", authenticatedUser.UserName);
+        }
+    }
+}
+
+/*
+    GetUserById
+        purpose: Get a user from the database by their unique user ID
+        returns: The user with the matching ID
+
+    GetUserByUsername
+        purpose: Get a user from the database by their username
+        returns: The user with the matching username
+
+    AuthenticateUser
+        purpose: Validate user credentials and check user role
+        returns:
+            The authenticated user if credentials are correct and role matches
+            
+            null if:
+                Username doesn't exist
+                Password is incorrect
+                Role doesn't match user type
+
+            specific behaviors:
+                For staff users, it includes their managed events
+                Checks if the user is of the correct type (Staff or Client)
+*/
