@@ -289,6 +289,16 @@ namespace Scheduler.ViewModels
                     return;
                 }
                 TimeSlot timeslot = new TimeSlot(startTime,endTime);
+                RegistrationResult result = RoomService.ReserveRoom(SelectedRoom.RoomId, timeslot, _context);
+                if (result.Success)
+                {
+                    SaveResult = result.Message + "Event created successfully!";
+
+                } else 
+                {
+                    SaveResult = result.Message;
+                    return;
+                }
 
                 EventService.CreateEvent(
                     Title,
@@ -300,16 +310,7 @@ namespace Scheduler.ViewModels
                     _context,
                     staff
                 );
-                RegistrationResult result = RoomService.ReserveRoom(SelectedRoom.RoomId, timeslot, _context);
-                if (result.Success)
-                {
-                    SaveResult = result.Message + "Event created successfully!";
-
-                } else 
-                {
-                    SaveResult = result.Message;
-                    return;
-                }
+                
 
                 SaveResult = "Event created successfully!";
                 var searchVM = new SearchViewModel(_eventService, _context, _mainWindow);

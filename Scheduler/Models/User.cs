@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Scheduler.Interfaces;
-
+using Scheduler.Data;
 namespace Scheduler.Models
 {
     public abstract class User : IResourceAvailability
@@ -38,14 +38,14 @@ namespace Scheduler.Models
         {
             ReservedTimeSlots.Add(slot);
         }
-        public void ReleaseTimeSlot(DateTime start, DateTime end)
+        public void ReleaseTimeSlot(DateTime start, DateTime end, SchedulerContext context)
         {
-            var slot = ReservedTimeSlots.FirstOrDefault(t => 
-                t.Start == start && t.End == end);
+            var slot = ReservedTimeSlots.FirstOrDefault(t => t.Start == start && t.End == end);
             
             if (slot != null)
             {
                 ReservedTimeSlots.Remove(slot);
+                context.RemoveTimeSlot(start, end, userId: this.UserId);
             }
         }
     }

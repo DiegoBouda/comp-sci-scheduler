@@ -9,6 +9,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Scheduler.Views;
 
 namespace Scheduler.ViewModels
 {
@@ -165,27 +166,24 @@ namespace Scheduler.ViewModels
                     SaveResult = "Please enter a title for the event";
                     return;
                 }
-
                 if (SelectedRoom == null)
                 {
                     SaveResult = "Please select a room";
                     return;
                 }
-
                 if (!DateTime.TryParse($"{StartDateText} {StartTimeText}", out DateTime startTime) || 
                     !DateTime.TryParse($"{EndDateText} {EndTimeText}", out DateTime endTime))
                 {
                     SaveResult = "Please enter valid date and time";
                     return;
                 }
-
                 if (startTime >= endTime)
                 {
                     SaveResult = "End time must be after start time";
                     return;
                 }
 
-                EventService.UpdateEvent(
+                var result = EventService.UpdateEvent(
                     _event,
                     Title,
                     startTime,
@@ -196,9 +194,20 @@ namespace Scheduler.ViewModels
                     _context
                 );
 
-                SaveResult = "Event updated successfully";
-                var searchVM = new SearchViewModel(_eventService, _context, _mainWindow);
-                _mainWindow.Content = searchVM;
+                if (result.Success)
+                {
+                    SaveResult = result.Message;
+                    if (result.UnregisteredUsers.Any())
+                    {
+                        SaveResult += $"\nUnregistered users: {string.Join(", ", result.UnregisteredUsers)}";
+                    }
+                    var searchVM = new SearchViewModel(_eventService, _context, _mainWindow);
+                    _mainWindow.Content = searchVM;
+                }
+                else
+                {
+                    SaveResult = result.Message;
+                }
             }
             catch (Exception ex)
             {
@@ -206,10 +215,6 @@ namespace Scheduler.ViewModels
                 if (ex.InnerException != null)
                 {
                     errorMessage += $"\nInner error: {ex.InnerException.Message}";
-                    if (ex.InnerException.InnerException != null)
-                    {
-                        errorMessage += $"\nDetails: {ex.InnerException.InnerException.Message}";
-                    }
                 }
                 SaveResult = errorMessage;
             }

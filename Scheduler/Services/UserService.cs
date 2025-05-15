@@ -103,9 +103,8 @@ namespace Scheduler.Services
 
             try
             {
-
                 CheckInService.RemoveCheckIn(user, evt, context);
-                user.ReleaseTimeSlot(evt.StartTime, evt.EndTime);
+                user.ReleaseTimeSlot(evt.StartTime, evt.EndTime, context);
                 ReminderService.RemoveReminderForEvent(user, evt, context);
                 
                 context.SaveChanges();

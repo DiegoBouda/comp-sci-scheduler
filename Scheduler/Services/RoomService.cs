@@ -9,7 +9,6 @@ namespace Scheduler.Services
     public class RoomService
     {
         public RoomService(){}
-
         public static Room AddRoom(Room room, SchedulerContext context)
         {
             if (context.Rooms.Any(r => r.Name == room.Name))
@@ -19,7 +18,6 @@ namespace Scheduler.Services
             context.SaveChanges();
             return room;
         }
-
         public static bool IsRoomAvailable(int roomId, DateTime start, DateTime end, SchedulerContext context)
         {
             var room = context.Rooms.Include(r => r.ReservedTimeSlots).FirstOrDefault(r => r.RoomId == roomId);
@@ -42,7 +40,6 @@ namespace Scheduler.Services
                 return new RegistrationResult(true, "Room registration successful");
             }
         }
-
         public static Room? GetRoomByName(string name, SchedulerContext context)
         {
             return context.Rooms
@@ -60,8 +57,6 @@ namespace Scheduler.Services
         {
             return context.Rooms.ToList();
         }
-
-
     }
 
 }
