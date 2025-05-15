@@ -8,7 +8,6 @@ namespace Scheduler.Services
     public class StaffService
     {
         public StaffService(){}
-
         public void AssignManagedEvent(Staff staff, Event managedEvent, SchedulerContext context)
         {
             if (staff == null) throw new ArgumentNullException(nameof(staff));

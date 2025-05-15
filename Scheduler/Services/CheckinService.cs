@@ -1,11 +1,12 @@
 using System;
 using Scheduler.Models;
 using Scheduler.Data;
+using System.Linq;
 namespace Scheduler.Services
 {
     public class CheckInService
     {
-        public CheckInService(){}
+        public CheckInService() { }
 
         public static void AddCheckIn(Event evt, User user, SchedulerContext context)
         {
@@ -21,11 +22,15 @@ namespace Scheduler.Services
             context.CheckIns.Add(checkIn);
             context.SaveChanges();
         }
-
-        public static void RemoveCheckIn(CheckIn checkIn, SchedulerContext context)
+        public static void RemoveCheckIn(User user, Event evt, SchedulerContext context)
         {
-            context.CheckIns.Remove(checkIn);
-            context.SaveChanges();
+            var checkIn = context.CheckIns
+                .FirstOrDefault(c => c.UserId == user.UserId && c.EventId == evt.EventId);
+            
+            if (checkIn != null)
+            {
+                context.CheckIns.Remove(checkIn);
+            }
         }
 
         
