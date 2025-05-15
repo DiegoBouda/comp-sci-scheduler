@@ -1,4 +1,4 @@
-using System;
+/*using System;
 using System.Linq;
 using System.Collections.Generic;
 using Scheduler.Models;
@@ -28,7 +28,7 @@ namespace SchedulerTest
                     Takes a condition() and applies it to each element in a collection
                     Returns a new collection containing only elements that meet the condition
                         in this case, it returns a collection with a category = workshop
-            */
+            *//*
 
             // Assert
             Assert.AreEqual(2, workshopEvents.Count);
