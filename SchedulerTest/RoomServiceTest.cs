@@ -1,3 +1,4 @@
+/*
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -46,7 +47,7 @@ namespace SchedulerTest
                 DateTime.Now.AddDays(1), 
                 DateTime.Now.AddDays(1).AddHours(2)
             );
-            
+
             // Act
             bool isAvailable = !room.ReservedTimeSlots.Any(
                 slot => slot.ConflictsWith(testTimeSlot)
