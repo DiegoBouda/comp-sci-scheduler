@@ -10,39 +10,7 @@ namespace Scheduler.Services
 {
     public class UserService
     {
-        public UserService() { }
-        public static void ViewEventsForUser(SchedulerContext context)
-        {
-            var events = EventService.GetAllEvents(context);
-            foreach (var evt in events)
-            {
-                Console.WriteLine(evt);
-            }
-        }
-
-        public static void ViewEventsByCategory(EventCategory category, SchedulerContext context)
-        {
-            var events = EventService.FilterEventsByCategory(category, context);
-            foreach (var evt in events)
-            {
-                Console.WriteLine(evt);
-            }
-        }
-        public static void ViewAvailableEventsForUser(User user, SchedulerContext context)
-        {
-            var events = EventService.GetAllEvents(context)
-                .Where(e => !e.IsFull() && user.IsAvailable(e.StartTime, e.EndTime))
-                .ToList();
-
-            foreach (var evt in events)
-            {
-                Console.WriteLine(evt);
-            }
-        }
-
-
-
-
+        // Register a user for an event, add default reminder, add registration record(checkin)
         public static RegistrationResult RegisterUserForEvent(User user, Event evt, SchedulerContext context, NotificationService notificationService)
         {
             if (user == null)
@@ -81,11 +49,11 @@ namespace Scheduler.Services
             }
         }
 
-
+        // Just a helper class
         public class RegistrationResult
         {
             public bool Success { get; }
-            public string Message { get; } // just a helper class
+            public string Message { get; } 
 
             public RegistrationResult(bool success, string message)
             {
@@ -94,6 +62,7 @@ namespace Scheduler.Services
             }
         }
 
+        // Unregister a user from an event, delete related checkin and reminder
         public static UnregistrationResult UnregisterUserFromEvent(User user, Event evt, SchedulerContext context)
         {
             if (user == null)
@@ -118,7 +87,7 @@ namespace Scheduler.Services
                     $"Unregistration failed: {ex.Message}");
             }
         }
-
+        // Helper class
         public class UnregistrationResult
         {
             public bool Success { get; }
@@ -134,7 +103,7 @@ namespace Scheduler.Services
 
 
 
-
+        // Get user using according to userId
         public static User GetUserById(int userId, SchedulerContext context)
         {
             return context.Users
@@ -169,14 +138,6 @@ namespace Scheduler.Services
             return context.Users.ToList();
         }
 
-        public static List<CheckIn> GetCheckInsForMonth(int userId, DateTime month, SchedulerContext context)
-        {
-            return context.CheckIns
-                .Where(ci => ci.UserId == userId &&
-                             ci.CheckInTime.Month == month.Month &&
-                             ci.CheckInTime.Year == month.Year)
-                .ToList();
-        }
         public static void UpdateUser(User user, SchedulerContext context)
         {
             if (user == null)

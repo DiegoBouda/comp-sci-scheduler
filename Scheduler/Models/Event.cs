@@ -62,26 +62,10 @@ namespace Scheduler.Models
             CheckIns = new List<CheckIn>();
         }
         public Event() {}
-
+        // Check if event is full
         public bool IsFull()
         {
             return CheckIns.Count >= MaxCapacity;
-        }
-
-        public bool IsOverlapping(DateTime startTime, DateTime endTime)
-        {
-            return (startTime >= StartTime && startTime < EndTime) ||
-                   (endTime > StartTime && endTime <= EndTime) ||
-                   (startTime <= StartTime && endTime >= EndTime);
-        }
-        public override string ToString()
-        {
-            return  $"Event ID: {EventId}\n" +
-                    $"Title: {Title}\n" +
-                    $"Time: {StartTime} - {EndTime}\n" +
-                    $"Location: {(Room != null ? Room.ToString() : "No Room Assigned")}\n" +
-                    $"Category: {Category}\n" +
-                    "------------------------";
         }
 
     }

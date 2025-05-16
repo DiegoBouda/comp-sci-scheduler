@@ -125,6 +125,7 @@ namespace Scheduler.Data
             if (slot != null)
             {
                 TimeSlots.Remove(slot);
+                
             }
         }
     }
