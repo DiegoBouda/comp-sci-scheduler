@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Scheduler.Models;
 using Scheduler.Data;
 using Scheduler.Services;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 
 namespace SchedulerTest
 {
@@ -92,6 +94,42 @@ namespace SchedulerTest
             Assert.AreEqual(1, authenticatedUser.UserId);
             Assert.AreEqual("staffuser", authenticatedUser.UserName);
         }
+        
+        [TestMethod]
+public void GetUserById_UserExists_ReturnsUser()
+{
+    // Arrange
+    var user = new Client 
+    { 
+        UserId = 1, 
+        Name = "Test User", 
+        UserName = "testuser",
+        Email = "test@example.com",
+        CheckIns = new List<CheckIn>(),
+        Reminders = new List<Reminder>()
+    };
+    
+    var users = new List<User> { user };
+    var usersQueryable = users.AsQueryable();
+    
+    var mockUsersDbSet = new Mock<DbSet<User>>();
+    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.Provider).Returns(usersQueryable.Provider);
+    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.Expression).Returns(usersQueryable.Expression);
+    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.ElementType).Returns(usersQueryable.ElementType);
+    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.GetEnumerator()).Returns(() => usersQueryable.GetEnumerator());
+    
+    var mockContext = new Mock<SchedulerContext>();
+    mockContext.Setup(c => c.Users).Returns(mockUsersDbSet.Object);
+    
+    // Act
+    var result = UserService.GetUserById(1, mockContext.Object);
+    
+    // Assert
+    Assert.IsNotNull(result);
+    Assert.AreEqual(1, result.UserId);
+    Assert.AreEqual("Test User", result.Name);
+    Assert.AreEqual("testuser", result.UserName);
+}
     }
 }
 
