@@ -96,40 +96,45 @@ namespace SchedulerTest
         }
         
         [TestMethod]
-public void GetUserById_UserExists_ReturnsUser()
-{
-    // Arrange
-    var user = new Client 
-    { 
-        UserId = 1, 
-        Name = "Test User", 
-        UserName = "testuser",
-        Email = "test@example.com",
-        CheckIns = new List<CheckIn>(),
-        Reminders = new List<Reminder>()
-    };
-    
-    var users = new List<User> { user };
-    var usersQueryable = users.AsQueryable();
-    
-    var mockUsersDbSet = new Mock<DbSet<User>>();
-    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.Provider).Returns(usersQueryable.Provider);
-    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.Expression).Returns(usersQueryable.Expression);
-    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.ElementType).Returns(usersQueryable.ElementType);
-    mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.GetEnumerator()).Returns(() => usersQueryable.GetEnumerator());
-    
-    var mockContext = new Mock<SchedulerContext>();
-    mockContext.Setup(c => c.Users).Returns(mockUsersDbSet.Object);
-    
-    // Act
-    var result = UserService.GetUserById(1, mockContext.Object);
-    
-    // Assert
-    Assert.IsNotNull(result);
-    Assert.AreEqual(1, result.UserId);
-    Assert.AreEqual("Test User", result.Name);
-    Assert.AreEqual("testuser", result.UserName);
-}
+        public void GetUserById_UserExists_ReturnsUser()
+        {
+
+            // This test verifies that UserService.GetUserById correctly gets a user from the database by their id
+                // It uses Moq to mock the DbContext and DbSet, simulating a database with a single test user.
+
+
+            // Arrange
+            var user = new Client 
+            { 
+                UserId = 1, 
+                Name = "Test Vini", 
+                UserName = "testvini",
+                Email = "vini@example.com",
+                CheckIns = new List<CheckIn>(),
+                Reminders = new List<Reminder>()
+            };
+            
+            var users = new List<User> { user };
+            var usersQueryable = users.AsQueryable();
+            
+            var mockUsersDbSet = new Mock<DbSet<User>>();
+            mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.Provider).Returns(usersQueryable.Provider);
+            mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.Expression).Returns(usersQueryable.Expression);
+            mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.ElementType).Returns(usersQueryable.ElementType);
+            mockUsersDbSet.As<IQueryable<User>>().Setup(m => m.GetEnumerator()).Returns(() => usersQueryable.GetEnumerator());
+            
+            var mockContext = new Mock<SchedulerContext>();
+            mockContext.Setup(c => c.Users).Returns(mockUsersDbSet.Object);
+            
+            // Act
+            var result = UserService.GetUserById(1, mockContext.Object);
+            
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(1, result.UserId);
+            Assert.AreEqual("Test Vini", result.Name);
+            Assert.AreEqual("testvini", result.UserName);
+        }
     }
 }
 
