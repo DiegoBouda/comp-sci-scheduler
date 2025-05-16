@@ -22,9 +22,8 @@ namespace Scheduler.Models{
 
         public Room() { }
 
-        public abstract string Reserve();
 
-
+        // check room availability
         public bool IsAvailable(DateTime start, DateTime end)
         {
             return !ReservedTimeSlots.Any(slot => slot.ConflictsWith(new TimeSlot(start, end)));
@@ -48,11 +47,12 @@ namespace Scheduler.Models{
         public void ReleaseTimeSlot(DateTime start, DateTime end, SchedulerContext context)
         {
             var slot = ReservedTimeSlots.FirstOrDefault(t => t.Start == start && t.End == end);
-            
+
             if (slot != null)
             {
                 ReservedTimeSlots.Remove(slot);
                 context.RemoveTimeSlot(start, end, roomId: this.RoomId);
+                context.SaveChanges();
             }
         }
 

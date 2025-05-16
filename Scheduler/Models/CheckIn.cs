@@ -3,18 +3,19 @@ using System.Collections.Generic;
 
 namespace Scheduler.Models
 {
+    // Checkin is us as a record of user registration.
     public class CheckIn
     {
         public int CheckInId { get; set; }
         public DateTime CheckInTime { get; set; }
 
-        public Event Event { get; set; } 
-        public int EventId { get; set; } 
+        public Event Event { get; set; }
+        public int EventId { get; set; }
 
-        public User User { get; set; } 
-        public int UserId { get; set; } 
-        public Staff? Staff { get; set; } 
-        public Client? Client { get; set; } 
+        public User User { get; set; }
+        public int UserId { get; set; }
+        public Staff? Staff { get; set; }
+        public Client? Client { get; set; }
 
 
 
@@ -35,20 +36,9 @@ namespace Scheduler.Models
             CheckInTime = now;
             Event = evt;
         }
-        
-
-        public CheckIn() {}
-
-        
-        public bool IsCheckInValid()
-        {
-            return Event != null && CheckInTime >= Event.StartTime && CheckInTime <= Event.EndTime && !Event.IsFull();
-        }
 
 
-        public override string ToString()
-        {
-            return $"CheckIn ID: {CheckInId}, User: {UserId}, Event: {EventId}, Time: {CheckInTime}";
-        }
+        public CheckIn() { }
+
     }
 }

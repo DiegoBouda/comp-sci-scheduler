@@ -12,7 +12,7 @@ using System;
             Start = start;
             End = end;
         }
-
+        // Check if Timeslots conflict
         public bool ConflictsWith(TimeSlot other)
         {
             return Start < other.End && End > other.Start;

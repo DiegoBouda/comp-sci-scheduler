@@ -215,21 +215,22 @@ namespace Scheduler.ViewModels
             }
         }
 
+        //Load all existing events
         private async Task LoadAllEvents()
         {
             try
             {
                 if (ShowRegisteredEvents && _mainWindow.CurrentUser != null)
                 {
-                    var events = await Task.Run(() => 
+                    var events = await Task.Run(() =>
                         UserService.GetRegisteredEventsForUser(_mainWindow.CurrentUser.UserId, _context));
-                    
+
                     Events.Clear();
                     foreach (var evt in events)
                     {
                         Events.Add(evt);
                     }
-                    
+
                     RegisteredEvents.Clear();
                     foreach (var evt in events)
                     {
@@ -252,7 +253,7 @@ namespace Scheduler.ViewModels
                         Events.Add(evt);
                     }
                 }
-                
+
                 ApplyFilters();
             }
             catch (Exception ex)

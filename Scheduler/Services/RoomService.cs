@@ -9,6 +9,8 @@ namespace Scheduler.Services
     public class RoomService
     {
         public RoomService(){}
+
+        // Add a room
         public static Room AddRoom(Room room, SchedulerContext context)
         {
             if (context.Rooms.Any(r => r.Name == room.Name))
@@ -18,6 +20,8 @@ namespace Scheduler.Services
             context.SaveChanges();
             return room;
         }
+
+        // Check room availability during a period
         public static bool IsRoomAvailable(int roomId, DateTime start, DateTime end, SchedulerContext context)
         {
             var room = context.Rooms.Include(r => r.ReservedTimeSlots).FirstOrDefault(r => r.RoomId == roomId);
@@ -25,6 +29,7 @@ namespace Scheduler.Services
             return room.IsAvailable(start, end);
         }
 
+        // Reserve a room timeslot, if room not available within the timeslot then reserve fails
         public static RegistrationResult ReserveRoom(int roomId, TimeSlot timeSlot, SchedulerContext context)
         {
             var room = context.Rooms.Include(r => r.ReservedTimeSlots).FirstOrDefault(r => r.RoomId == roomId);
@@ -33,26 +38,25 @@ namespace Scheduler.Services
             else if (!room.IsAvailable(timeSlot.Start, timeSlot.End))
                 return new RegistrationResult(false, "Room is not available during the requested timeslot.");
 
-            else 
+            else
             {
                 room.ReserveTimeSlot(timeSlot);
                 context.SaveChanges();
                 return new RegistrationResult(true, "Room registration successful");
             }
         }
-        public static Room? GetRoomByName(string name, SchedulerContext context)
-        {
-            return context.Rooms
-                .Include(r => r.ReservedTimeSlots)
-                .FirstOrDefault(r => r.Name.ToLower() == name.ToLower());
-        }
+        // Get Room by name
         public static Room GetRequiredRoomByName(string name, SchedulerContext context)
         {
-            var room = GetRoomByName(name,context);
+            var room = context.Rooms
+                .Include(r => r.ReservedTimeSlots)
+                .FirstOrDefault(r => r.Name.ToLower() == name.ToLower());
             if (room == null)
                 throw new KeyNotFoundException($"Room with name '{name}' not found.");
             return room;
         }
+
+        // Get all existing rooms
         public static List<Room> GetAllRooms(SchedulerContext context)
         {
             return context.Rooms.ToList();
