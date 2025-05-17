@@ -45,8 +45,6 @@ namespace Scheduler.ViewModels
             });
 
             LoadAvailableRooms();
-            LoadCategories();
-            LoadDepartments();
 
             // Initialize time text
             StartDateText = _startTime.ToString("MM/dd/yyyy");
@@ -192,6 +190,7 @@ namespace Scheduler.ViewModels
         public ReactiveCommand<Unit, Unit> CreateCommand { get; }
         public ReactiveCommand<Unit, Unit> CancelCommand { get; }
 
+        // Load all available rooms
         private void LoadAvailableRooms()
         {
             try
@@ -213,15 +212,6 @@ namespace Scheduler.ViewModels
             }
         }
 
-        private void LoadCategories()
-        {
-            // Implementation of LoadCategories method
-        }
-
-        private void LoadDepartments()
-        {
-            // Implementation of LoadDepartments method
-        }
 
         private bool ValidateInputs()
         {
@@ -247,6 +237,7 @@ namespace Scheduler.ViewModels
             return true;
         }
 
+        // Handle Event Creation
         private async Task CreateEvent()
         {
             try
@@ -288,13 +279,14 @@ namespace Scheduler.ViewModels
                     SaveResult = "Only staff members can create events";
                     return;
                 }
-                TimeSlot timeslot = new TimeSlot(startTime,endTime);
+                TimeSlot timeslot = new TimeSlot(startTime, endTime);
                 RegistrationResult result = RoomService.ReserveRoom(SelectedRoom.RoomId, timeslot, _context);
                 if (result.Success)
                 {
                     SaveResult = result.Message + "Event created successfully!";
 
-                } else 
+                }
+                else
                 {
                     SaveResult = result.Message;
                     return;
@@ -310,7 +302,7 @@ namespace Scheduler.ViewModels
                     _context,
                     staff
                 );
-                
+
 
                 SaveResult = "Event created successfully!";
                 var searchVM = new SearchViewModel(_eventService, _context, _mainWindow);

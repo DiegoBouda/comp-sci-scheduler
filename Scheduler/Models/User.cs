@@ -41,11 +41,12 @@ namespace Scheduler.Models
         public void ReleaseTimeSlot(DateTime start, DateTime end, SchedulerContext context)
         {
             var slot = ReservedTimeSlots.FirstOrDefault(t => t.Start == start && t.End == end);
-            
+
             if (slot != null)
             {
                 ReservedTimeSlots.Remove(slot);
                 context.RemoveTimeSlot(start, end, userId: this.UserId);
+                context.SaveChanges();
             }
         }
     }

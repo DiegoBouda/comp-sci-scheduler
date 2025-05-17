@@ -8,13 +8,13 @@ namespace Scheduler.Models
         public int ReminderId { get; set; } 
         public DateTime NotifyTime { get; set; }
         public string Message { get; set; }
-        private System.Timers.Timer? _timer; 
+        private System.Timers.Timer? _timer; // Timer for reminder
 
         public Event Event {get;set;}
         public int EventId { get; set; }
 
-        public int UserId { get; set; } // User ID Foreign Key
-        public User User { get; set; } // Navigation property for User
+        public int UserId { get; set; }
+        public User User { get; set; } 
 
         public NotificationService NotificationService{ get; set; }
 
