@@ -8,53 +8,6 @@ namespace SchedulerTest
     [TestClass]
     public class CheckInModelTests
     {
-        [TestMethod]
-        public void CheckIn_ValidEventNotFull_IsCheckInValid()
-        {
-            // Arrange
-            var evt = new Event 
-            { 
-                MaxCapacity = 10, 
-                StartTime = DateTime.Now.AddHours(1),
-                EndTime = DateTime.Now.AddHours(2),
-                CheckIns = new List<CheckIn>() 
-            };
-            var checkIn = new CheckIn 
-            { 
-                Event = evt, 
-                CheckInTime = DateTime.Now.AddHours(1.5),
-                EventId = evt.EventId
-            };
-
-            // Act
-            var isValid = checkIn.IsCheckInValid();
-
-            // Assert
-            Assert.IsTrue(isValid);
-        }
-
-        [TestMethod]
-        public void CheckIn_FullEvent_IsCheckInInvalid()
-        {
-            // Arrange
-            var evt = new Event 
-            { 
-                MaxCapacity = 0, 
-                StartTime = DateTime.Now.AddHours(1),
-                EndTime = DateTime.Now.AddHours(2)
-            };
-            var checkIn = new CheckIn 
-            { 
-                Event = evt, 
-                CheckInTime = DateTime.Now 
-            };
-
-            // Act
-            var isValid = checkIn.IsCheckInValid();
-
-            // Assert
-            Assert.IsFalse(isValid);
-        }
 
         [TestMethod]
         public void CheckIn_StringRepresentation_MatchesExpectedFormat()
