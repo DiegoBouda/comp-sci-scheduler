@@ -59,7 +59,7 @@
                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="5">
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="{Binding Title}" FontWeight="Bold"/>
-                            <TextBlock Text="{Binding StartTime, StringFormat='{}{0:g}'}"/>
+                            <TextBlock Text="{Binding StartTime, StringFormat='{}{0:MM/dd/yyyy hh:mm tt}', ConverterParameter=Local}" />
                             <TextBlock Text="{Binding Room.Name, StringFormat='Room: {0}'}"/>
                         </StackPanel>
                         <Button Grid.Column="1" 

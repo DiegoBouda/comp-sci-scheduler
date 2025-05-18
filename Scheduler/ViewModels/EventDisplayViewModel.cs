@@ -8,6 +8,7 @@ using Scheduler.Data;
 using System;
 using System.Threading.Tasks;
 using System.Reactive.Linq;
+using System.Diagnostics;
 
 namespace Scheduler.ViewModels
 {
@@ -40,8 +41,9 @@ namespace Scheduler.ViewModels
             _mainWindow = mainWindow;
             Event = e;
             _title = e.Title;
-            _startTime = e.StartTime;
-            _endTime = e.EndTime;
+            // Convert UTC times from database to local time for display
+            _startTime = DateTime.SpecifyKind(e.StartTime, DateTimeKind.Utc).ToLocalTime();
+            _endTime = DateTime.SpecifyKind(e.EndTime, DateTimeKind.Utc).ToLocalTime();
             _room = e.Room;
             _category = e.Category;
             _department = e.Department;
@@ -179,8 +181,9 @@ namespace Scheduler.ViewModels
             try
             {
                 Event.Title = Title;
-                Event.StartTime = StartTime;
-                Event.EndTime = EndTime;
+                // Convert local time back to UTC for database
+                Event.StartTime = DateTime.SpecifyKind(StartTime, DateTimeKind.Local).ToUniversalTime();
+                Event.EndTime = DateTime.SpecifyKind(EndTime, DateTimeKind.Local).ToUniversalTime();
                 Event.Room = Room;
                 Event.Category = Category;
                 Event.Department = Department;

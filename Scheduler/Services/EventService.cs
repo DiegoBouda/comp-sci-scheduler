@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Scheduler.Data;
 using Scheduler.Models;
 using Scheduler.Views;
+using System.Diagnostics;
 namespace Scheduler.Services
 {
     public class EventService
@@ -19,7 +20,8 @@ namespace Scheduler.Services
             return context.Events
                 .Include(e => e.Room)
                 .Include(e => e.CheckIns)
-                .ToList(); }
+                .ToList();
+        }
         public static void CreateEvent(string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department department, SchedulerContext context, Staff organizer) 
         {
             if (string.IsNullOrEmpty(title))
@@ -105,16 +107,20 @@ namespace Scheduler.Services
             if (location == null)
                 throw new ArgumentException("Location is required");
 
-            // Force UTC for PostgreSQL compatibility
-            var startTimeUtc = DateTime.SpecifyKind(startTime, DateTimeKind.Utc);
-            var endTimeUtc = DateTime.SpecifyKind(endTime, DateTimeKind.Utc);
+            // Convert to UTC if the times are in local time
+            var startTimeUtc = startTime.Kind == DateTimeKind.Unspecified 
+                ? DateTime.SpecifyKind(startTime, DateTimeKind.Local).ToUniversalTime()
+                : startTime.ToUniversalTime();
+                
+            var endTimeUtc = endTime.Kind == DateTimeKind.Unspecified 
+                ? DateTime.SpecifyKind(endTime, DateTimeKind.Local).ToUniversalTime()
+                : endTime.ToUniversalTime();
 
             if (startTimeUtc >= endTimeUtc)
                 throw new ArgumentException("End time must be after start time");
 
             var originalStartTime = evt.StartTime;
 
-            // Now directly set as UTC
             evt.Title = title;
             evt.StartTime = startTimeUtc;
             evt.EndTime = endTimeUtc;
@@ -170,7 +176,6 @@ namespace Scheduler.Services
 
         public static Event? GetEventById(int eventId, SchedulerContext context)
         {
-
             return context.Events
                 .Include(e => e.Room)
                 .Include(e => e.CheckIns)
