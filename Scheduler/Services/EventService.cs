@@ -69,11 +69,19 @@ namespace Scheduler.Services
                 throw new ArgumentException($"{department} is not valid.");
             }
 
+            var startTimeUtc = startTime.Kind == DateTimeKind.Unspecified 
+                ? DateTime.SpecifyKind(startTime, DateTimeKind.Local).ToUniversalTime()
+                : startTime.ToUniversalTime();
+                
+            var endTimeUtc = endTime.Kind == DateTimeKind.Unspecified 
+                ? DateTime.SpecifyKind(endTime, DateTimeKind.Local).ToUniversalTime()
+                : endTime.ToUniversalTime();
+
             var evt = new Event
             {
                 Title = title,
-                StartTime = startTime,
-                EndTime = endTime,
+                StartTime = startTimeUtc,  // Use UTC time
+                EndTime = endTimeUtc,      // Use UTC time
                 Room = location,
                 RoomId = location.RoomId,
                 Category = category,
@@ -89,37 +97,37 @@ namespace Scheduler.Services
         public static void UpdateEvent(Event evt, string title, DateTime startTime, DateTime endTime, Room location, EventCategory category, Department? department, SchedulerContext context)
         {
             if (evt == null)
-            {
                 throw new ArgumentNullException(nameof(evt), "Event cannot be null");
-            }
 
             if (string.IsNullOrEmpty(title))
-            {
                 throw new ArgumentException("Title is required");
-            }
 
             if (location == null)
-            {
                 throw new ArgumentException("Location is required");
-            }
 
-            if (startTime >= endTime)
-            {
+            // Force UTC for PostgreSQL compatibility
+            var startTimeUtc = DateTime.SpecifyKind(startTime, DateTimeKind.Utc);
+            var endTimeUtc = DateTime.SpecifyKind(endTime, DateTimeKind.Utc);
+
+            if (startTimeUtc >= endTimeUtc)
                 throw new ArgumentException("End time must be after start time");
-            }
 
             var originalStartTime = evt.StartTime;
 
+            // Now directly set as UTC
             evt.Title = title;
-            evt.StartTime = startTime;
-            evt.EndTime = endTime;
+            evt.StartTime = startTimeUtc;
+            evt.EndTime = endTimeUtc;
             evt.Room = location;
+            evt.RoomId = location.RoomId;
             evt.Category = category;
             evt.Department = department;
-            if (originalStartTime != startTime)
+
+            if (originalStartTime != startTimeUtc)
             {
                 ReminderService.UpdateReminder(evt, context, MainWindow.NotificationService);
             }
+
             context.SaveChanges();
         }
         public static void DeleteEvent(int eventId, SchedulerContext context)

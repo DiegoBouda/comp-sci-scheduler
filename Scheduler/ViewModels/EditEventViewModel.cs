@@ -172,7 +172,7 @@ namespace Scheduler.ViewModels
                     return;
                 }
 
-                if (!DateTime.TryParse($"{StartDateText} {StartTimeText}", out DateTime startTime) || 
+                if (!DateTime.TryParse($"{StartDateText} {StartTimeText}", out DateTime startTime) ||
                     !DateTime.TryParse($"{EndDateText} {EndTimeText}", out DateTime endTime))
                 {
                     SaveResult = "Please enter valid date and time";
@@ -185,11 +185,15 @@ namespace Scheduler.ViewModels
                     return;
                 }
 
+                // Convert to UTC explicitly to satisfy PostgreSQL's timestamptz requirement
+                var startTimeUtc = DateTime.SpecifyKind(startTime, DateTimeKind.Local).ToUniversalTime();
+                var endTimeUtc = DateTime.SpecifyKind(endTime, DateTimeKind.Local).ToUniversalTime();
+
                 EventService.UpdateEvent(
                     _event,
                     Title,
-                    startTime,
-                    endTime,
+                    startTimeUtc,
+                    endTimeUtc,
                     SelectedRoom,
                     SelectedCategory,
                     SelectedDepartment,

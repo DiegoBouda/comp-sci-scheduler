@@ -116,7 +116,8 @@ public class RegisterViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            RegistrationResult = $"Registration failed: {ex.Message}";
+            var errorMessage = ex.InnerException?.Message ?? ex.Message;
+            RegistrationResult = $"Failed to create event: {errorMessage}";
         }
     }
 }

@@ -211,6 +211,8 @@ namespace Scheduler.ViewModels
                 Events.Clear();
                 foreach (var evt in events)
                 {
+                    evt.StartTime = DateTime.SpecifyKind(evt.StartTime, DateTimeKind.Utc).ToLocalTime();
+                    evt.EndTime = DateTime.SpecifyKind(evt.EndTime, DateTimeKind.Utc).ToLocalTime();
                     Events.Add(evt);
                 }
 

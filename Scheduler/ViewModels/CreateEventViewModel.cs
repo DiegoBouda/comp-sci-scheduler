@@ -256,8 +256,13 @@ namespace Scheduler.ViewModels
                     return;
                 }
 
-                var startTime = DateTime.Parse($"{StartDateText} {StartTimeText}");
-                var endTime = DateTime.Parse($"{EndDateText} {EndTimeText}");
+                // Parse the date and time strings into local DateTime objects
+                if (!DateTime.TryParse($"{StartDateText} {StartTimeText}", out DateTime startTime) ||
+                    !DateTime.TryParse($"{EndDateText} {EndTimeText}", out DateTime endTime))
+                {
+                    SaveResult = "Please enter valid date and time";
+                    return;
+                }
 
                 if (endTime <= startTime)
                 {
@@ -289,6 +294,8 @@ namespace Scheduler.ViewModels
                     return;
                 }
 
+                // Pass the local DateTime values to the EventService
+                // PostgreSQL will automatically store them as UTC if the column is 'timestamptz'
                 EventService.CreateEvent(
                     Title,
                     startTime,

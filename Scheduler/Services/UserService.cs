@@ -81,6 +81,7 @@ namespace Scheduler.Services
             }
         }
 
+
         public class RegistrationResult
         {
             public bool Success { get; }
@@ -190,7 +191,7 @@ namespace Scheduler.Services
                 UserName = username,
                 Email = email,
                 Department = department,
-                DateJoined = DateTime.Now,
+                DateJoined = DateTime.UtcNow,
                 Role = "Staff"
             };
 
@@ -210,7 +211,7 @@ namespace Scheduler.Services
                 UserName = username,
                 Email = email,
                 PreferredEventCategory = eventCategory,
-                DateJoined = DateTime.Now,
+                DateJoined = DateTime.UtcNow,
                 Role = "Client"
             };
             client.SetPassword(password);

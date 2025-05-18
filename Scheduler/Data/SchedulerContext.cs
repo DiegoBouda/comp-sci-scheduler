@@ -2,26 +2,25 @@ using Microsoft.EntityFrameworkCore;
 using Scheduler.Models;
 using Scheduler.Services;
 using Microsoft.EntityFrameworkCore.Design;
+using System;
+
 namespace Scheduler.Data
 {
-    public class SchedulerContextFactory : IDesignTimeDbContextFactory<SchedulerContext>
-    {
-        public SchedulerContext CreateDbContext(string[] args)
-        {
-            var optionsBuilder = new DbContextOptionsBuilder<SchedulerContext>();
-            optionsBuilder.UseSqlite("Data Source=scheduler.db");
-
-            return new SchedulerContext(optionsBuilder.Options);
-        }
-    }
     public class SchedulerContext : DbContext
     {
-        public SchedulerContext(DbContextOptions<SchedulerContext> options) : base(options)
+
+        private const string dbHost = "cspostgres.dawsoncollege.qc.ca";
+        private const string dbDatabase = "scheduler_fengchi_vini_diego";
+        private const int dbPort = 5432;
+        private string dbUsername;
+        private string dbPassword;
+
+        public SchedulerContext()
         {
+            dbUsername = Environment.GetEnvironmentVariable("POSTGRES_USER_NAME");
+            dbPassword = Environment.GetEnvironmentVariable("POSTGRES_USER_PASSWORD");
         }
-        public SchedulerContext(): base()
-        {
-        }
+
         
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Staff> Staffs { get; set; }
@@ -36,9 +35,7 @@ namespace Scheduler.Data
         public virtual DbSet<TimeSlot> TimeSlots { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            optionsBuilder.UseSqlite("Data Source=scheduler.db");
-        }
+            => optionsBuilder.UseNpgsql($"Host={dbHost};Port={dbPort};Database={dbDatabase};Username={dbUsername};Password={dbPassword}");
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

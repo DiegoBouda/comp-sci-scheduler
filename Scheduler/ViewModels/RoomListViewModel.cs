@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using System.Reactive.Linq;
 using Avalonia.Threading;
 using Scheduler.Services;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace Scheduler.ViewModels
 {
@@ -255,10 +257,18 @@ namespace Scheduler.ViewModels
             {
                 IsBusy = true;
                 StatusMessage = $"Adding new {AddingRoomType}...";
+
+                // Check if room name already exists
+                if (_context.Rooms.Any(r => r.Name == NewRoomName))
+                {
+                    StatusMessage = $"A room with the name '{NewRoomName}' already exists";
+                    return;
+                }
+
                 Room newRoom = AddingRoomType switch
                 {
-                    RoomType.Office => new Office 
-                    { 
+                    RoomType.Office => new Office
+                    {
                         Name = NewRoomName,
                         Capacity = NewRoomCapacity,
                         Department = NewRoomDepartment
@@ -283,7 +293,15 @@ namespace Scheduler.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Error adding {AddingRoomType}: {ex.Message}";
+                // Extract the meaningful part of the error message
+                if (ex.InnerException.Message.Contains("duplicate key value"))
+                {
+                    StatusMessage = $"A room with this name already exists";
+                }
+                else
+                {
+                    StatusMessage = $"Error adding {AddingRoomType}: {ex.Message}";
+                }
             }
             finally
             {
